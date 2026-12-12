@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sign in · CreatorPulse</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="icon" href="/icon-192.png">
+<style>
+:root{--mari:#f4a21c;--ink:#121110;--paper:#fff;--hi:#ffe14d;--grad:linear-gradient(135deg,#f9a03f,#e1306c 55%,#833ab4);--disp:"Manrope",system-ui,sans-serif;--hand:"Kalam",cursive;--ui:"Manrope",-apple-system,system-ui,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;overflow-x:clip}
+body{background:var(--mari);color:var(--ink);font:16px/1.5 var(--ui);-webkit-font-smoothing:antialiased;min-height:100vh;display:flex;flex-direction:column}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px;border-radius:8px}
+.top{display:flex;align-items:center;padding:22px 32px;max-width:1240px;width:100%;margin:0 auto}
+.logo{display:flex;align-items:center;gap:12px;font:800 24px var(--disp);letter-spacing:-.03em;text-decoration:none}
+.logo i{width:42px;height:42px;border-radius:13px;background:var(--grad);display:grid;place-items:center;box-shadow:0 4px 0 rgba(0,0,0,.22)}
+.top a.back{margin-left:auto;font-weight:600;text-decoration:none;display:flex;align-items:center;gap:8px}
+.top a.back svg{transform:rotate(180deg)}
+main{flex:1;display:grid;place-items:center;padding:20px 20px 60px;position:relative}
+.card{position:relative;width:min(440px,100%);background:var(--paper);border-radius:28px;padding:40px 36px 32px;box-shadow:0 14px 0 -4px rgba(0,0,0,.16),0 40px 70px -30px rgba(0,0,0,.18);text-align:center}
+.card .mark{width:64px;height:64px;border-radius:19px;background:var(--grad);display:grid;place-items:center;margin:0 auto 18px;box-shadow:0 5px 0 rgba(0,0,0,.2)}
+h1{font:800 40px/1 var(--disp);letter-spacing:-.04em;margin:0}
+.card p{margin:12px 0 0;color:#4a3a22}
+.g{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:54px;margin-top:28px;border:2px solid var(--ink);border-radius:14px;background:#fff;font:600 17px var(--ui);color:var(--ink);cursor:pointer;box-shadow:0 5px 0 var(--ink);transition:transform .12s,box-shadow .12s}
+.g:hover{transform:translateY(-1px)}
+.g:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+.g[disabled]{opacity:.7;cursor:progress}
+.works{display:flex;justify-content:center;gap:8px;margin-top:22px;flex-wrap:wrap}
+.works span{display:flex;align-items:center;gap:7px;background:#f7efe0;border-radius:99px;padding:6px 14px 6px 10px;font-size:14px;font-weight:600}
+.fine{font-size:13px;color:#6a5a44;margin-top:20px!important}
+.note{position:absolute;right:-150px;top:30px;font:700 28px/1 var(--hand);transform:rotate(6deg);width:150px}
+.tick{position:absolute;left:-70px;bottom:40px;background:var(--hi);border-radius:8px;padding:10px 14px;font:800 17px/1.05 var(--disp);transform:rotate(-8deg);box-shadow:0 8px 0 -3px rgba(0,0,0,.16)}
+.tick span{display:block;font:500 12px var(--ui)}
+@media(max-width:760px){.note,.tick{display:none}.top{padding:16px 18px}.card{padding:32px 22px 26px}}
+
+/* teal theme */
+body{background:#fafafa;color:#262626}
+.top,.card .note{color:#d62976}.top a.back{color:#262626}
+.logo i,.card .mark{background:linear-gradient(45deg,#feda75,#fa7e1e 25%,#d62976 50%,#962fbf 75%,#4f5bd5);box-shadow:none;border-radius:10px}
+.card{border-radius:18px;border:1px solid #dbdbdb;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.05),0 20px 44px -24px rgba(0,0,0,.25)}
+.card p{color:#6b6b6b}.fine{color:#6b6b6b!important}
+.g{border:1.5px solid #dbdbdb;box-shadow:none;border-radius:10px}.g:hover{border-color:#262626}
+.tick{background:#feda75;color:#262626;bottom:-28px;left:-90px;box-shadow:0 10px 24px -12px rgba(0,0,0,.35)}
+.works{flex-wrap:wrap}.works span{background:#fafafa;border:1px solid #efefef}
+h1{font-weight:800;letter-spacing:-.03em}
+.mail{display:none;margin-top:26px;text-align:left}
+.mail label{display:block;font-weight:700;font-size:14px;margin-bottom:6px}
+.mail input{width:100%;min-height:50px;border:1.5px solid #dbdbdb;border-radius:10px;padding:0 14px;font:500 16px var(--ui);color:#262626}
+.mail input:focus{border-color:#262626;outline:none}
+.mail .g{margin-top:12px}
+.mail .msg{min-height:22px;margin:10px 0 0!important;font-size:14px}
+body.cloud .mail{display:block}body.cloud #go,body.cloud .proto{display:none}
+</style></head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="pulse" viewBox="0 0 28 28"><path d="M3 15h5l2.5-6.5 4.5 12 2.5-5.5H25" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="lg-instagram" viewBox="0 0 24 24"><path fill="#E4405F" d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"/></symbol><symbol id="lg-youtube" viewBox="0 0 24 24"><path fill="#FF0000" d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></symbol><symbol id="lg-tiktok" viewBox="0 0 24 24"><rect width="24" height="24" rx="6" fill="#000"/><text x="12" y="17" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="14" fill="#fff">T</text></symbol><symbol id="lg-x" viewBox="0 0 24 24"><path fill="currentColor" d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></symbol><symbol id="lg-facebook" viewBox="0 0 24 24"><path fill="#0866FF" d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z"/></symbol><symbol id="lg-threads" viewBox="0 0 24 24"><path fill="currentColor" d="M12.186 24h-.007c-3.581-.024-6.334-1.205-8.184-3.509C2.35 18.44 1.5 15.586 1.472 12.01v-.017c.03-3.579.879-6.43 2.525-8.482C5.845 1.205 8.6.024 12.18 0h.014c2.746.02 5.043.725 6.826 2.098 1.677 1.29 2.858 3.13 3.509 5.467l-2.04.569c-1.104-3.96-3.898-5.984-8.304-6.015-2.91.022-5.11.936-6.54 2.717C4.307 6.504 3.616 8.914 3.589 12c.027 3.086.718 5.496 2.057 7.164 1.43 1.783 3.631 2.698 6.54 2.717 2.623-.02 4.358-.631 5.8-2.045 1.647-1.613 1.618-3.593 1.09-4.798-.31-.71-.873-1.3-1.634-1.75-.192 1.352-.622 2.446-1.284 3.272-.886 1.102-2.14 1.704-3.73 1.79-1.202.065-2.361-.218-3.259-.801-1.063-.689-1.685-1.74-1.752-2.964-.065-1.19.408-2.285 1.33-3.082.88-.76 2.119-1.207 3.583-1.291a13.853 13.853 0 0 1 3.02.142c-.126-.742-.375-1.332-.75-1.757-.513-.586-1.308-.883-2.359-.89h-.029c-.844 0-1.992.232-2.721 1.32L7.734 7.847c.98-1.454 2.568-2.256 4.478-2.256h.044c3.194.02 5.097 1.975 5.287 5.388.108.046.216.094.321.142 1.49.7 2.58 1.761 3.154 3.07.797 1.82.871 4.79-1.548 7.158-1.85 1.81-4.094 2.628-7.277 2.65Zm1.003-11.69c-.242 0-.487.007-.739.021-1.836.103-2.98.946-2.916 2.143.067 1.256 1.452 1.839 2.784 1.767 1.224-.065 2.818-.543 3.086-3.71a10.5 10.5 0 0 0-2.215-.221z"/></symbol><symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol></svg>
+<header class="top"><a class="logo" href="/"><i><svg width="24" height="24"><use href="#pulse"/></svg></i>CreatorPulse</a><a class="back" href="/"><svg width="18" height="18"><use href="#i-arrow"/></svg>Back to home</a></header>
+<main>
+<div class="card">
+<div class="mark"><svg width="34" height="34"><use href="#pulse"/></svg></div>
+<h1>Sign in</h1>
+<p>Open your creator dashboard: requests, talent, brands, events and core fans in one place.</p>
+<button class="g" id="go" type="button"><svg width="22" height="22" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg><span>Continue with Google</span></button>
+<div class="works"><span><svg width="18" height="18"><use href="#lg-instagram"/></svg>Instagram</span><span><svg width="18" height="18"><use href="#lg-youtube"/></svg>YouTube</span><span><svg width="18" height="18"><use href="#lg-tiktok"/></svg>TikTok</span><span><svg width="18" height="18"><use href="#lg-x"/></svg>X</span><span><svg width="18" height="18"><use href="#lg-facebook"/></svg>Facebook</span><span><svg width="18" height="18"><use href="#lg-threads"/></svg>Threads</span><span>+6 more</span></div>
+<form class="mail" id="mail" novalidate><label for="em">Email</label><input id="em" type="email" autocomplete="email" required placeholder="you@example.com"><button class="g" type="submit"><span>Email me a sign-in link</span></button><p class="msg" id="msg" role="status" aria-live="polite"></p></form>
+<p class="fine proto">Prototype: this signs you in to a sample account (Meera Rao). No Google login happens and nothing is posted or sent.</p>
+<p class="note" aria-hidden="true">your fans are waiting!</p>
+<div class="tick" aria-hidden="true">Pune meetup<span>Core fans first</span></div>
+</div>
+</main>
+<script src="/cp-config.js"></script>
+<script src="/cp-cloud.js"></script>
+<script>
+if(window.CPCloud&&CPCloud.enabled){
+  document.body.classList.add("cloud");
+  const f=document.getElementById("mail"),em=document.getElementById("em"),msg=document.getElementById("msg"),btn=f.querySelector("button");
+  CPCloud.ready(c=>c.auth.getSession().then(r=>{if(r.data&&r.data.session)location.replace("/dashboard")}));
+  f.addEventListener("submit",e=>{e.preventDefault();const v=em.value.trim();
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)){msg.textContent="Enter a valid email address.";em.focus();return}
+    btn.disabled=true;msg.textContent="Sending…";
+    CPCloud.ready(c=>c.auth.signInWithOtp({email:v,options:{emailRedirectTo:location.origin+"/dashboard"}}).then(r=>{
+      btn.disabled=false;msg.textContent=r.error?"Could not send the link: "+r.error.message:"Check your inbox for a sign-in link from CreatorPulse."}))});
+}
+document.getElementById("go").addEventListener("click",e=>{const b=e.currentTarget;b.disabled=true;b.querySelector("span").textContent="Signing in…";try{localStorage.setItem("cp-signedin","1")}catch(x){}setTimeout(()=>{location.href="/dashboard"},700)});
+</script>
+</body></html>
