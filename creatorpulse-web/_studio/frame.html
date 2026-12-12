@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>frame</title>
+<style>
+@font-face{font-family:"Bricolage Grotesque";font-weight:200 800;src:url("/fonts/bricolage-grotesque-latin.woff2") format("woff2")}
+@font-face{font-family:"Caveat";font-weight:400 700;src:url("/fonts/caveat-latin.woff2") format("woff2")}
+@font-face{font-family:"Geist";font-weight:100 900;src:url("/fonts/geist-latin.woff2") format("woff2")}
+:root{--hi:#ffe14d;--hot:#ff2d87;--soft:#e6d8f5;--grad:linear-gradient(135deg,#f9a03f,#e1306c 55%,#833ab4)}
+*{box-sizing:border-box}
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden}
+body{background:#1b0b2b;color:#fff;font-family:"Geist",system-ui,sans-serif;position:relative;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:absolute;left:640px;top:540px;width:1500px;height:1500px;margin:-750px 0 0 -750px;background:radial-gradient(circle,rgba(225,48,108,.42),rgba(131,58,180,.2) 38%,transparent 64%)}
+.dots{position:absolute;inset:0;background:radial-gradient(circle,rgba(255,255,255,.07) 2px,transparent 2.5px) 0 0/36px 36px}
+.top{position:absolute;left:80px;top:56px;display:flex;align-items:center;gap:14px;font:800 32px "Bricolage Grotesque";letter-spacing:-.03em}
+.top i{width:50px;height:50px;border-radius:15px;background:var(--grad);display:grid;place-items:center}
+.apps{position:absolute;right:80px;top:62px;display:flex;gap:12px}
+.apps span{display:flex;align-items:center;gap:8px;background:#fff;color:#121110;border-radius:99px;padding:8px 16px 8px 12px;font:600 20px "Geist"}
+.phone{position:absolute;left:400px;top:96px;width:414px;height:868px;border-radius:62px;background:#0b0b0c;padding:12px;box-shadow:0 0 0 2px #3a3a3d,0 60px 100px -30px rgba(0,0,0,.75);transform:scale(1.05);transform-origin:0 0}
+.scr{width:390px;height:844px;border-radius:50px;overflow:hidden;position:relative;background:#fafafa}
+.scr iframe{border:0;width:390px;height:844px;display:block}
+.isl{position:absolute;top:23px;left:50%;width:110px;height:32px;margin-left:-55px;border-radius:16px;background:#000;z-index:3}
+.hl{position:absolute;z-index:3;border-radius:14px;box-shadow:0 0 0 4px var(--hot),0 0 0 9999px rgba(20,8,30,.3);display:none}
+.ring{position:absolute;z-index:4;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;border:5px solid var(--hot);background:rgba(255,45,135,.22);display:none}
+.fing{position:absolute;z-index:5;width:46px;height:54px;display:none}
+.bub{position:absolute;z-index:6;width:330px;background:#fff;color:#121110;border-radius:24px;padding:20px 24px;font:700 30px/1.2 "Bricolage Grotesque";letter-spacing:-.02em;box-shadow:0 14px 0 -4px rgba(0,0,0,.25);display:none}
+.bub small{display:block;font:600 22px "Caveat";color:#c41d6a;margin-bottom:2px;letter-spacing:0}
+.bub.done{background:#e9fbe9}
+.bub.done small{color:#1a7a44}
+.line{position:absolute;z-index:5;height:4px;background:#fff;transform-origin:0 50%;display:none;border-radius:2px}
+.panel{position:absolute;left:1020px;top:250px;width:820px}
+.chap{display:flex;align-items:center;gap:16px;font:600 22px "Geist";color:var(--soft)}
+.chap b{font:700 46px "Caveat";color:var(--hi)}
+h1{font:800 92px/.95 "Bricolage Grotesque";letter-spacing:-.04em;margin:10px 0 0;text-wrap:balance}
+.sub{position:absolute;left:1020px;width:820px;bottom:150px;font:500 32px/1.4 "Geist";color:#f1e8fb}
+.prog{position:absolute;left:80px;right:80px;bottom:60px;display:flex;gap:6px}
+.prog i{flex:1;height:8px;border-radius:4px;background:rgba(255,255,255,.18)}
+.prog i.on{background:var(--grad)}
+.url{position:absolute;right:80px;bottom:84px;font:500 20px "Geist";color:var(--soft)}
+/* title cards */
+.card{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;z-index:20;background:#f4a21c;color:#121110}
+.card .k{font:700 56px "Caveat"}
+.card h2{font:800 150px/.92 "Bricolage Grotesque";letter-spacing:-.045em;margin:10px 0 26px}
+.card .torn{display:inline-block;background:#fff;padding:.08em .3em .14em;transform:rotate(-2deg);-webkit-mask:url(/torn.svg) 0 0/100% 100% no-repeat}
+.card p{font:500 36px "Geist";margin:0;color:#3a2a12}
+.card .apps2{display:flex;gap:16px;margin-top:40px}
+.card .apps2 span{display:flex;align-items:center;gap:10px;background:#fff;border-radius:99px;padding:12px 24px 12px 16px;font:600 28px "Geist";box-shadow:0 6px 0 -1px rgba(0,0,0,.15)}
+</style></head>
+<body>
+<svg width="0" height="0" style="position:absolute"><symbol id="ig" viewBox="0 0 24 24"><path fill="#E4405F" d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"/></symbol><symbol id="yt" viewBox="0 0 24 24"><path fill="#FF0000" d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></symbol></svg>
+<div class="dots"></div>
+<div class="top"><i><svg width="28" height="28" viewBox="0 0 28 28"><path d="M3 15h5l2.5-6.5 4.5 12 2.5-5.5H25" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></i>CreatorPulse<span style="font:600 24px Geist;color:var(--soft);letter-spacing:0;margin-left:10px">Product tour</span></div>
+<div class="apps"><span><svg width="24" height="24"><use href="#ig"/></svg>Instagram</span><span><svg width="24" height="24"><use href="#yt"/></svg>YouTube</span></div>
+<div class="phone"><div class="isl"></div><div class="scr"><iframe id="app" src="about:blank"></iframe><div class="hl" id="hl"></div><div class="ring" id="ring"></div><svg class="fing" id="fing" viewBox="0 0 44 52"><path d="M14 4a4 4 0 0 1 8 0v18l11 3c4 1 6 4 5 8l-3 11c-1 4-4 6-8 6H17c-3 0-5-1-7-4L3 34c-2-2-1-5 1-6s5-1 7 1l3 3z" fill="#fff" stroke="#121110" stroke-width="2.4" stroke-linejoin="round"/></svg></div></div>
+<div class="line" id="line"></div><div class="bub" id="bub"><small id="bk"></small><span id="bt"></span></div>
+<div class="panel"><div class="chap"><b id="chap"></b><span id="num"></span></div><h1 id="title"></h1></div>
+<div class="sub" id="sub"></div>
+<div class="prog" id="prog"></div><div class="url">creatorpulse-web.vercel.app</div>
+<div class="card" id="intro"><span class="k">a 2-minute product tour</span><h2>Turn comments into<br><span class="torn">community!</span></h2><p>CreatorPulse for Instagram and YouTube creators</p><div class="apps2"><span><svg width="34" height="34"><use href="#ig"/></svg>Instagram</span><span><svg width="34" height="34"><use href="#yt"/></svg>YouTube</span></div></div>
+<div class="card" id="outro" style="background:#ff2d87"><span class="k">try it yourself</span><h2>creatorpulse-web<br>.vercel.app</h2><p style="color:#3a0a1e">Sample data. Nothing is sent anywhere.</p></div>
+<script>
+(async()=>{
+const Q=new URLSearchParams(location.search);const k=+Q.get('k');const ph=Q.get('p')||'a';const $=id=>document.getElementById(id);
+if(Q.get('card')){$(Q.get('card')).style.display='flex';await document.fonts.ready;document.title='READY';return}
+const S=await (await fetch('/demo/steps.json')).json();const s=S[k];
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const fr=$('app');await new Promise(r=>{fr.onload=r;fr.src='/app?view=app&theme=light&motion=off&r='+Date.now()+'#login'});
+const find=sel=>fr.contentDocument.querySelector(sel);
+const fillIn=t=>{if(t.fill)for(const k in t.fill){const e=find(k);if(e)e.value=t.fill[k]}};
+async function waitFor(sel,ms=4000){const t0=Date.now();while(Date.now()-t0<ms){const e=find(sel);if(e)return e;await sleep(100)}return null}
+const upto=ph==='b'?k+1:k;
+for(let j=0;j<upto;j++){const t=S[j];if(!t.act)continue;const el=await waitFor(t.t);fillIn(t);if(el)el.click();await sleep(t.t==='a.gbtn'?1600:700)}
+await sleep(500);
+$('chap').textContent=s.ch;$('num').textContent=`Step ${k+1} of ${S.length}`;$('title').textContent=s.title;$('sub').textContent=s.say;
+$('prog').innerHTML=S.map((_,j)=>`<i class="${j<=k?'on':''}"></i>`).join('');
+const sc=1.05,ox=400+12*sc,oy=96+12*sc;
+if(ph==='a'){const el=await waitFor(s.t);fillIn(s);if(el){const v=el.closest('.view')||el.closest('.sheet');if(v){const r0=el.getBoundingClientRect();v.scrollTop+=r0.top+r0.height/2-430}await sleep(400);const r=el.getBoundingClientRect();
+  Object.assign($('hl').style,{display:'block',left:r.left-6+'px',top:r.top-6+'px',width:r.width+12+'px',height:r.height+12+'px'});
+  const cx=r.left+Math.min(r.width/2,r.width-24),cy=r.top+r.height/2;
+  if(s.act){Object.assign($('ring').style,{display:'block',left:cx+'px',top:cy+'px'});Object.assign($('fing').style,{display:'block',left:cx-6+'px',top:cy+4+'px'})}
+  const ax=ox+(r.left-8)*sc,ay=oy+cy*sc;const bx=40,by=Math.max(150,Math.min(820,ay-60));
+  $('bk').textContent=s.act?'tap here':'look here';$('bt').textContent=s.c;Object.assign($('bub').style,{display:'block',left:bx+'px',top:by+'px'});
+  const bh=$('bub').offsetHeight;const ex=bx+330,ey=by+bh/2;const L=Math.hypot(ex-ax,ey-ay),A=Math.atan2(ey-ay,ex-ax);
+  Object.assign($('line').style,{display:'block',left:ax+'px',top:ay+'px',width:L+'px',transform:`rotate(${A}rad)`});}}
+else{if(s.bt){const e2=find(s.bt);const v2=e2&&(e2.closest('.view'));if(v2){const r0=e2.getBoundingClientRect();v2.scrollTop+=r0.top-200;await sleep(300)}}$('bk').textContent='you get';$('bt').textContent=s.g;$('bub').classList.add('done');Object.assign($('bub').style,{display:'block',left:'40px',top:'460px'});}
+await document.fonts.ready;await sleep(300);document.title='READY';
+})();
+</script>
+</body></html>

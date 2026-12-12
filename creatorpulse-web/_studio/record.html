@@ -1,0 +1,61 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>rec</title><style>body{margin:0;background:#000}canvas{width:960px;height:540px}</style></head><body><canvas id="c" width="1920" height="1080"></canvas>
+<script>
+(async()=>{
+const S=await (await fetch('/demo/steps.json')).json();
+const c=document.getElementById('c'),g=c.getContext('2d');
+const img=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.src=src});
+const ac=new AudioContext({sampleRate:48000});const dest=ac.createMediaStreamDestination();
+const buf=async u=>ac.decodeAudioData(await (await fetch(u)).arrayBuffer());
+// timeline
+const T=[];let t=0;const INTRO=3.6,OUTRO=4.2;
+T.push({im:await img('/_studio/frames/intro.png'),s:t,e:t+INTRO});t+=INTRO;
+const aud=[];
+for(let k=0;k<S.length;k++){const s=S[k],n=String(k+1).padStart(2,'0');const d=s.d;const a=await img(`/_studio/frames/${n}a.png`);
+ if(s.act){const b=await img(`/_studio/frames/${n}b.png`);const sw=t+.25+Math.max(d*.78,d-1.1);T.push({im:a,s:t,e:sw});aud.push(sw);T.push({im:b,s:sw,e:t+.25+d+1.05});t+=.25+d+1.05}
+ else{T.push({im:a,s:t,e:t+.25+d+.9});t+=.25+d+.9}}
+T.push({im:await img('/_studio/frames/outro.png'),s:t,e:t+OUTRO});t+=OUTRO;const END=t;
+document.title='LEN '+END.toFixed(1);
+const FADE=.32;
+async function music(len){const SR=48000,oc=new OfflineAudioContext(2,Math.ceil((len+1)*SR),SR);const M=oc.createGain();M.gain.value=.9;
+ const comp=oc.createDynamicsCompressor();M.connect(comp).connect(oc.destination);
+ M.gain.setValueAtTime(0,0);M.gain.linearRampToValueAtTime(.9,1.5);M.gain.setValueAtTime(.9,len-3.5);M.gain.linearRampToValueAtTime(0,len);
+ const dl=oc.createDelay();dl.delayTime.value=.47;const fb=oc.createGain();fb.gain.value=.32;const dlo=oc.createGain();dlo.gain.value=.5;dl.connect(fb).connect(dl);dl.connect(dlo).connect(M);
+ const BPM=96,B=60/BPM,BAR=4*B;const f=m=>440*Math.pow(2,(m-69)/12);
+ const prog=[[60,64,67,72],[55,59,62,67],[57,60,64,69],[53,57,60,65]];const roots=[36,31,33,29];
+ const noise=oc.createBuffer(1,SR,SR);const nd=noise.getChannelData(0);let seed=7;for(let i=0;i<SR;i++){seed=(seed*16807)%2147483647;nd[i]=seed/1073741823-1}
+ const env=(g,t,a,p,r)=>{g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(p,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+r)};
+ const nBars=Math.ceil(len/BAR);
+ for(let b=0;b<nBars;b++){const t=b*BAR,ch=prog[b%4],rt=roots[b%4];const drums=b>=2&&b<nBars-2,full=b>=4&&b<nBars-2&&(b%16<12);
+  // pad
+  const lp=oc.createBiquadFilter();lp.type="lowpass";lp.frequency.value=1100;const pg=oc.createGain();pg.gain.setValueAtTime(0,t);pg.gain.linearRampToValueAtTime(.05,t+.4);pg.gain.setValueAtTime(.05,t+BAR-.2);pg.gain.linearRampToValueAtTime(0,t+BAR+.1);lp.connect(pg).connect(M);
+  ch.slice(0,3).forEach(m=>[-6,6].forEach(dt=>{const o=oc.createOscillator();o.type="sawtooth";o.frequency.value=f(m);o.detune.value=dt;o.connect(lp);o.start(t);o.stop(t+BAR+.2)}));
+  // bass
+  if(b>=2)[0,1.5,2,3.5].forEach((q,i)=>{const o=oc.createOscillator(),g=oc.createGain();o.type="triangle";o.frequency.value=f(rt+(i==3?12:0));env(g,t+q*B,.01,.22,B*.9);o.connect(g).connect(M);o.start(t+q*B);o.stop(t+q*B+B)});
+  // arp
+  for(let e=0;e<8;e++){const m=ch[[0,1,2,3,2,1,3,2][e]]+12,tt=t+e*B/2,o=oc.createOscillator(),g=oc.createGain();o.type="triangle";o.frequency.value=f(m);env(g,tt,.005,b<2?.035:.05,.28);o.connect(g);g.connect(M);g.connect(dl);o.start(tt);o.stop(tt+.4)}
+  if(!drums)continue;
+  for(let q=0;q<4;q++){const tt=t+q*B;
+   if(q%2==0||full&&q==3){const o=oc.createOscillator(),g=oc.createGain();o.frequency.setValueAtTime(130,tt);o.frequency.exponentialRampToValueAtTime(42,tt+.18);env(g,tt,.003,.55,.3);o.connect(g).connect(M);o.start(tt);o.stop(tt+.4)}
+   if(q%2==1){const n=oc.createBufferSource();n.buffer=noise;const bp=oc.createBiquadFilter();bp.type="bandpass";bp.frequency.value=1800;bp.Q.value=.8;const g=oc.createGain();env(g,tt,.002,.16,.16);n.connect(bp).connect(g).connect(M);n.start(tt,Math.random()*.5);n.stop(tt+.25)}
+   for(const h of [0,.5]){const th=tt+h*B,n=oc.createBufferSource();n.buffer=noise;const hp=oc.createBiquadFilter();hp.type="highpass";hp.frequency.value=8000;const g=oc.createGain();env(g,th,.001,h?.05:.03,.05);n.connect(hp).connect(g).connect(M);n.start(th,.3);n.stop(th+.08)}}}
+ return oc.startRendering()}
+function draw(now){g.fillStyle='#1b0b2b';g.fillRect(0,0,1920,1080);
+ for(let i=0;i<T.length;i++){const f=T[i];if(now<f.s-FADE||now>f.e+FADE)continue;
+  let al=1;if(i>0&&now<f.s+FADE&&now>=f.s-FADE)al=Math.min(1,(now-(f.s-FADE))/(2*FADE));
+  if(i===0&&now<.4)al=now/.4;
+  const p=Math.min(1,Math.max(0,(now-f.s)/(f.e-f.s)));const z=1+.025*p;
+  g.globalAlpha=al;g.drawImage(f.im,960-960*z,540-540*z,1920*z,1080*z);g.globalAlpha=1}
+ if(now>END-.6){g.fillStyle=`rgba(0,0,0,${Math.min(1,(now-(END-.6))/.6)})`;g.fillRect(0,0,1920,1080)}}
+draw(0);
+const vs=c.captureStream(30);const ms=new MediaStream([...vs.getVideoTracks(),...dest.stream.getAudioTracks()]);
+const types=['video/mp4;codecs=avc1.640028,mp4a.40.2','video/mp4;codecs=avc1,mp4a','video/mp4','video/webm;codecs=vp9,opus','video/webm'];
+const mt=types.find(x=>MediaRecorder.isTypeSupported(x));const ext=mt.startsWith('video/mp4')?'mp4':'webm';
+const rec=new MediaRecorder(ms,{mimeType:mt,videoBitsPerSecond:8000000,audioBitsPerSecond:128000});const parts=[];rec.ondataavailable=e=>e.data.size&&parts.push(e.data);
+rec.onstop=async()=>{const blob=new Blob(parts,{type:mt});await fetch('/upload?ext='+ext,{method:'POST',body:blob});document.title='DONE '+ext+' '+blob.size};
+const mus=await music(END);await ac.resume();const t0=ac.currentTime+.3;
+const ms0=ac.createBufferSource();ms0.buffer=mus;ms0.connect(dest);ms0.start(t0);
+aud.forEach(at=>{const o=ac.createOscillator(),g2=ac.createGain();o.type="sine";o.frequency.setValueAtTime(1320,t0+at);o.frequency.exponentialRampToValueAtTime(880,t0+at+.09);g2.gain.setValueAtTime(0,t0+at);g2.gain.linearRampToValueAtTime(.16,t0+at+.005);g2.gain.exponentialRampToValueAtTime(.0001,t0+at+.14);o.connect(g2).connect(dest);o.start(t0+at);o.stop(t0+at+.2)});
+rec.start(1000);
+const iv=setInterval(()=>{const now=ac.currentTime-t0;draw(Math.max(0,now));if(now>END+.2){clearInterval(iv);rec.stop()}},1000/30);
+})().catch(e=>{document.title='ERR '+e});
+</script></body></html>

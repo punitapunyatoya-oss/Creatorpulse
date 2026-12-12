@@ -1,0 +1,13 @@
+<!DOCTYPE html><html><body><script>
+const W=[320,375,414,600,768,900,1024,1280,1440],R=['overview','demand','talent','brands','events','core-fans','sources','profile','media-kit'];
+window.RES=null;
+(async()=>{const out=[];for(const w of W){const f=document.createElement('iframe');f.style.cssText='width:'+w+'px;height:800px;border:0';document.body.append(f);
+ await new Promise(r=>{f.onload=r;f.src='/dashboard?theme=light&demo=1&x='+w+'#overview'});await new Promise(r=>setTimeout(r,500));
+ for(const r of R){f.contentWindow.location.hash=r;await new Promise(z=>setTimeout(z,350));const d=f.contentDocument,de=d.documentElement;
+  const over=de.scrollWidth-de.clientWidth;const bad=[];if(over>1){d.querySelectorAll('main *').forEach(e=>{const b=e.getBoundingClientRect();if(b.right>de.clientWidth+1&&b.width>0){const p=e.parentElement.getBoundingClientRect();if(p.right<=de.clientWidth+1)bad.push((e.tagName+'.'+[...e.classList].join('.')).slice(0,40)+':'+Math.round(b.right))}})}
+  // clipped text inside nav / buttons
+  const clip=[...d.querySelectorAll('.nav a span:first-child,button,.chip,.btn,a.p')].filter(e=>e.scrollWidth>e.clientWidth+1&&getComputedStyle(e).overflow!=='visible').map(e=>e.textContent.trim().slice(0,18));
+  if(over>1||clip.length)out.push(w+' '+r+' over='+over+' '+bad.slice(0,4).join(' | ')+(clip.length?' CLIP:'+clip.slice(0,4).join(','):''))}
+ f.remove()}
+ window.RES=out.length?out:['ALL OK']})();
+</script></body></html>

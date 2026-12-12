@@ -1,0 +1,226 @@
+[
+ {
+  "ch": "Welcome",
+  "title": "Your creator dashboard",
+  "say": "CreatorPulse brings comments from Instagram, YouTube, TikTok, X, Facebook, Threads and more into one dashboard.",
+  "c": "Every app's comments, in one place",
+  "g": "",
+  "t": ".head h1",
+  "d": 4.08
+ },
+ {
+  "ch": "Overview",
+  "title": "Your numbers at a glance",
+  "say": "Six tiles show open requests, talent, brand requests, your next event, core fans and followers. Click any tile to open it.",
+  "c": "Your key numbers, at a glance",
+  "g": "",
+  "t": ".ov-k",
+  "d": 4.24
+ },
+ {
+  "ch": "Overview",
+  "title": "Where requests come from",
+  "say": "The bar chart shows requests from each app, the last 7 days next to earlier ones.",
+  "c": "Requests per app: this week vs earlier",
+  "g": "",
+  "t": ".card:has(.bch)",
+  "d": 4.41
+ },
+ {
+  "ch": "Overview",
+  "title": "What followers want",
+  "say": "The donut splits open requests by theme, so the biggest ask stands out.",
+  "c": "Open requests by theme",
+  "g": "",
+  "t": ".card:has(.dnut)",
+  "d": 4.24
+ },
+ {
+  "ch": "Overview",
+  "title": "Your week, in one chart",
+  "say": "The North Star line shows real outcomes with your fans each week: requests answered, talent hired and fans who showed up.",
+  "c": "Outcomes with your fans, week by week",
+  "t": ".board",
+  "d": 5.58
+ },
+ {
+  "ch": "Overview",
+  "title": "What needs you",
+  "say": "Needs you lists what to do next, like new talent in your comments and brand requests to answer.",
+  "c": "Your to-do list, built from your comments",
+  "t": ".notes",
+  "d": 4.83
+ },
+ {
+  "ch": "Demand",
+  "title": "What followers ask for",
+  "say": "Demand groups every request from every app into themes, ranked by how many ask and how many like it.",
+  "c": "Click Demand",
+  "g": "Requests grouped into ranked themes",
+  "t": "#nav a[href='#demand']",
+  "act": 1,
+  "d": 5.08
+ },
+ {
+  "ch": "Demand",
+  "title": "Decide your next video",
+  "say": "Each theme shows where the requests came from and a ready content idea. Add it to your plan in one click.",
+  "c": "Click to add this idea to your content plan",
+  "g": "Saved to your content plan",
+  "t": "[data-act='adopt']",
+  "act": 1,
+  "d": 5.58
+ },
+ {
+  "ch": "Talent",
+  "title": "Talent in your comments",
+  "say": "Talent finds editors, designers, writers and experts who offered help in your comments, on any app.",
+  "c": "Click Talent",
+  "g": "Followers who offered their skills",
+  "t": "#nav a[href='#talent']",
+  "act": 1,
+  "d": 4.33
+ },
+ {
+  "ch": "Talent",
+  "title": "Keep the right people",
+  "say": "Add someone to your talent list with one click.",
+  "c": "Click Add to talent",
+  "g": "Added, ready to message",
+  "t": "[data-act='addtalent']",
+  "act": 1,
+  "d": 2.59
+ },
+ {
+  "ch": "Talent",
+  "title": "Message them for work",
+  "say": "Pick the work and pay, then send it through Instagram, WhatsApp, X, LinkedIn, Telegram or email. You always press send.",
+  "c": "Choose the app, then press send yourself",
+  "t": ".card.tcard details.act[open]",
+  "d": 5.33
+ },
+ {
+  "ch": "Brands",
+  "title": "Brand requests in one list",
+  "say": "Brands shows every brand enquiry, how it fits what your followers ask for, and a reply template.",
+  "c": "Click Brands",
+  "g": "Every brand enquiry, with its fit",
+  "t": "#nav a[href='#brands']",
+  "act": 1,
+  "d": 4.58
+ },
+ {
+  "ch": "Brands",
+  "title": "Reply in seconds",
+  "say": "Open a reply, pick a template and send it from your email or DMs.",
+  "c": "Click Reply",
+  "g": "A ready reply with your media kit",
+  "t": ".list .item details.act > summary",
+  "act": 1,
+  "d": 3.83
+ },
+ {
+  "ch": "Events",
+  "title": "Plan an event",
+  "say": "Events opens on a calendar of everything coming up, then turns each event into a post for every app you use.",
+  "c": "Click Events",
+  "g": "A calendar of your upcoming events",
+  "t": "#nav a[href='#events']",
+  "act": 1,
+  "d": 3.83
+ },
+ {
+  "ch": "Events",
+  "title": "Announce it everywhere",
+  "say": "Open Announce to get a post for Instagram, YouTube, X, Threads, WhatsApp and more. Each opens ready to post.",
+  "c": "Click Announce on social media",
+  "g": "A post for every app, ready to go",
+  "t": "details[data-k^='ann-'] > summary",
+  "act": 1,
+  "d": 5.08
+ },
+ {
+  "ch": "Events",
+  "title": "Invite core fans first",
+  "say": "Then invite your core fans with the venue by DM or email, before anyone else.",
+  "c": "Click Invite core fans",
+  "g": "Personal invites with the venue",
+  "t": "details[data-k^='cf-'] > summary",
+  "act": 1,
+  "d": 4.08
+ },
+ {
+  "ch": "Core fans",
+  "title": "Your core fans",
+  "say": "Core fans are ranked by a clear score: likes, meetup and event requests, and events attended.",
+  "c": "Click Core fans",
+  "g": "Fans ranked by real engagement",
+  "t": "#nav a[href='#core-fans']",
+  "act": 1,
+  "d": 4.33
+ },
+ {
+  "ch": "Core fans",
+  "title": "Where your fans live",
+  "say": "A pie chart shows which cities your followers live in, with your core fans in each. The biggest slice is often the best place for a meetup.",
+  "c": "Followers by city, in a pie chart",
+  "t": ".citypie",
+  "d": 4.83
+ },
+ {
+  "ch": "Sources",
+  "title": "Bring in comments",
+  "say": "Sources imports comments from any app as a file, or pasted text. Let's try a sample.",
+  "c": "Click Sources",
+  "g": "Import from any app",
+  "t": "#nav a[href='#sources']",
+  "act": 1,
+  "d": 4.33
+ },
+ {
+  "ch": "Sources",
+  "title": "Try a sample file",
+  "say": "CreatorPulse reads the file and sorts requests, talent and duplicates for you.",
+  "c": "Click a sample file",
+  "g": "Requests and talent, sorted",
+  "t": "[data-act='sample'][data-id='yt']",
+  "act": 1,
+  "d": 3.33
+ },
+ {
+  "ch": "Sources",
+  "title": "Import it",
+  "say": "Import it, and the new requests join your demand themes.",
+  "c": "Click Import",
+  "g": "New requests added to Demand",
+  "t": "[data-act='doimport']",
+  "act": 1,
+  "d": 2.83
+ },
+ {
+  "ch": "Media kit",
+  "title": "Your media kit",
+  "say": "Finally, the media kit builds itself from your followers on every app and what they ask for.",
+  "c": "Click Media kit",
+  "g": "A one-page profile for brands",
+  "t": "#nav a[href='#media-kit']",
+  "act": 1,
+  "d": 4.58
+ },
+ {
+  "ch": "Media kit",
+  "title": "Send it to brands",
+  "say": "Download it or save it as a PDF, and send it to brands.",
+  "c": "Download your kit for brands",
+  "t": "[data-act='dlkit']",
+  "d": 3.58
+ },
+ {
+  "ch": "Done",
+  "title": "That's CreatorPulse",
+  "say": "Know what to make, who can help, and who to invite. Sign in and try it yourself.",
+  "c": "Sign in at creatorpulse-web.vercel.app",
+  "t": ".logo",
+  "d": 4.58
+ }
+]
