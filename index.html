@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CreatorPulse MVP</title>
+<meta name="claude:search" content="A clickable creator-only MVP of CreatorPulse, a workspace where a creator sees what followers are asking for across social platforms, spots talent and aspiring creators among followers, tracks brand requests, announces events on many platforms, messages talent for work, and picks a core fan group by an engagement score from likes, event and meetup requests and events attended, shows followers and fans city by city, then invites them with venue details by DM or email. The sample creator teaches study skills and beginner coding. It also builds a designed one-page media kit for brands. Looks like a familiar social media creator dashboard: Roboto type, a clean white or dark studio layout with an Auto, Light and Dark theme switch, blue action buttons, red notification counts, a sunset-gradient highlight and a stepped weekly outcomes chart. Also known as a creator CRM, creator dashboard or community manager tool.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: feels like the creator dashboards creators already use every day
+   IDEA a creator studio: clean white (or near-black) workspace, analytics cards, notification-red counts
+   PICTURE the North Star as a stepped analytics chart, this week filled with the sunset gradient
+   COLOUR white / #0f0f0f ground, #f2f2f2 surfaces, action blue #0095f6, notification red #ff3040, sunset gradient for highlights
+   TYPE Roboto throughout (the face of YouTube Studio and Android), 500/700 for headings and figures
+   LAYOUT laptop: chart 3/5 + "Needs you" 2/5, figure row, panels; phone: top tab bar, chart, list */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f0f0f);--panel:light-dark(#ffffff,#1f1f1f);--soft:light-dark(#f2f2f2,#272727);--ink:light-dark(#0f0f0f,#f1f1f1);--mute:light-dark(#606060,#aaaaaa);--line:light-dark(#e5e5e5,#3a3a3a);--acc:light-dark(#e0182d,#ff5a6a);--acc-t:light-dark(#ffe8eb,#3b1a1f);--grn:light-dark(#0076d6,#3ea6ff);--grn-t:light-dark(#e6f3ff,#102638);--board:var(--panel);--chalk:var(--ink);--hl:linear-gradient(90deg,#f9a03f,#e1306c 55%,#833ab4);--hl-t:light-dark(#fff3f7,#2a1a24);--side:var(--bg);--badge:#ff3040;--ok:light-dark(#0b7a3e,#5fd08f);--ok-t:light-dark(#e3f5ea,#12291c);--warn:light-dark(#8a5a00,#f0c565);--warn-t:light-dark(#fff3d6,#2e2510)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Roboto,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Roboto,system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:-.02em;line-height:1.08;margin:0}
+h1{font-size:clamp(26px,3.2vw,38px);font-weight:700;text-wrap:balance}
+h2{font-size:19px;font-weight:700}
+h3{font-size:16px;font-weight:700}
+p{margin:0}
+a{color:var(--grn)}
+.app{display:grid;grid-template-columns:236px minmax(0,1fr);min-height:100%}
+.side{background:var(--side);color:var(--ink);padding:22px 12px;display:flex;flex-direction:column;gap:20px;position:sticky;top:0;height:100vh;border-right:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:10px;font:700 20px Roboto,system-ui,sans-serif;letter-spacing:-.02em;padding:0 8px}
+.logo svg{flex:none}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav a{gap:8px;color:var(--ink);text-decoration:none;padding:10px 14px;border-radius:10px;display:flex;justify-content:space-between;align-items:center;min-height:44px;white-space:nowrap;font-weight:500}
+.nav a:hover{background:var(--soft)}
+.nav a.on{background:var(--soft);color:var(--ink);font-weight:700;box-shadow:inset 3px 0 0 #e1306c}
+.nav .n{background:var(--badge);color:#fff;border-radius:99px;font-size:12px;padding:0 7px;line-height:20px;font-weight:700}
+.who{margin-top:auto;display:grid;gap:10px;padding:0 6px}
+.who .me{display:flex;gap:10px;align-items:center;font-size:13px;color:var(--mute)}
+.thsw{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--soft);border-radius:10px;padding:3px;gap:2px}
+.thsw button{min-height:34px;border:0;background:none;color:var(--mute);font-size:13px;font-weight:500;padding:0 6px;justify-content:center;gap:5px;border-radius:8px}
+.thsw button:hover{color:var(--ink);border:0}
+.thsw button[aria-pressed=true]{background:var(--panel);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.18)}
+.who .me b{color:var(--ink);display:block;font-size:14px}
+.reset{background:none;border:1px solid var(--line);color:var(--mute);font-size:13px}
+.reset:hover{border-color:var(--ink);color:var(--ink)}
+main{padding:clamp(18px,3vw,36px) clamp(16px,3vw,40px) 60px;max-width:1240px;width:100%}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:14px;margin-bottom:22px}
+.head p{color:var(--mute);margin-top:8px;max-width:66ch}
+.head p b{color:var(--ink);font-weight:700;background:linear-gradient(90deg,#f9a03f,#e1306c 55%,#833ab4) left bottom/100% 3px no-repeat;padding-bottom:2px}
+.sample{font-size:13px;color:var(--mute)}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g21{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px}
+.card>h2,.card>h3{margin-bottom:12px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.between{justify-content:space-between}
+.mute{color:var(--mute)}
+.small{font-size:14px}
+.big{font:700 clamp(40px,6vw,64px)/1 Roboto,system-ui,sans-serif;letter-spacing:-.03em}
+.fig-n{font:700 28px/1.1 Roboto,system-ui,sans-serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.board{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:18px 18px 12px;display:flex;flex-direction:column;gap:6px}
+.board h2{color:var(--ink)}
+.board .sub{font-size:14px;color:var(--mute)}
+.board .sub b{color:var(--ink)}
+.fig{position:relative;min-height:250px;flex:1}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig text{font:14px Roboto,system-ui,sans-serif;fill:var(--chalk);paint-order:stroke;stroke:var(--board);stroke-width:4px}
+.notes{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;display:flex;flex-direction:column}
+.notes h2{margin-bottom:10px}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(min-width:1180px){.kpis{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.kpi{padding:14px 16px;text-decoration:none;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.kpi+.kpi{}
+a.kpi:hover{border-color:var(--mute)}
+.kpi .l{font-size:14px;color:var(--mute)}
+.kpi .s{font-size:13px;color:var(--mute);margin-top:2px}
+.todo{display:grid}
+.todo a{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start;padding:11px 4px;border-top:1px solid color-mix(in srgb,var(--ink) 14%,transparent);color:inherit;text-decoration:none}
+.todo a:first-child{border-top:0}
+.todo a:hover b{text-decoration:underline;text-decoration-color:var(--acc);text-underline-offset:3px}
+.todo .dot{width:10px;height:10px;border-radius:50%;background:var(--badge);margin-top:7px}
+button,.btn{font:700 14px Roboto,system-ui,sans-serif;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:0 14px;min-height:40px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;text-decoration:none;white-space:nowrap}
+button:hover,.btn:hover{border-color:var(--ink)}
+button.p,.btn.p{background:#0095f6;border-color:#0095f6;color:#fff}
+button.p:hover,.btn.p:hover{filter:brightness(1.1)}
+button.q{border-color:transparent;background:none;color:var(--mute);padding:0 8px}
+button.q:hover{color:var(--ink)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid color-mix(in srgb,var(--grn) 55%,transparent);outline-offset:2px}
+input,select,textarea{font:16px Roboto,system-ui,sans-serif;color:var(--ink);background:var(--panel);border:1px solid color-mix(in srgb,var(--ink) 22%,transparent);border-radius:8px;padding:9px 11px;min-height:42px;width:100%}
+textarea{min-height:76px;resize:vertical}
+textarea.msg{min-height:150px;font-size:15px}
+label.f{display:grid;gap:4px;font-size:14px;font-weight:700;color:var(--mute)}
+form.stackf{display:grid;gap:10px}
+.chk{display:flex;gap:8px;align-items:flex-start;font-size:14px;color:var(--mute)}
+.chk input,input.cb{width:20px;min-height:20px;margin:2px 0 0;flex:none;accent-color:var(--grn)}
+.chip{display:inline-flex;align-items:center;font-size:12px;font-weight:500;padding:2px 10px;border-radius:99px;background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--ink);white-space:nowrap}
+.c-new,.c-messaged,.c-invited{background:var(--acc-t);color:var(--acc)}
+.c-planned,.c-replied,.c-negotiating{background:var(--warn-t);color:var(--warn)}
+.c-addressed,.c-agreed,.c-accepted,.c-delivered,.c-done,.c-published,.c-confirmed,.c-attended,.c-posted,.c-ok{background:var(--ok-t);color:var(--ok)}
+.c-declined{background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--mute)}
+.pchip i{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:6px;flex:none}
+.list{display:grid}
+.item{padding:14px 0;border-top:1px solid var(--line)}
+.item:first-child{border-top:0;padding-top:0}
+.meta{font-size:14px;color:var(--mute);margin-top:4px}
+details.act{margin-top:10px}
+details.act>summary{cursor:pointer;font-size:14px;font-weight:700;color:var(--grn);min-height:36px;display:inline-flex;align-items:center}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tabs button{min-height:36px;font-size:14px}
+.tabs button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.meter{height:10px;border-radius:3px;background:color-mix(in srgb,var(--ink) 8%,transparent);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--grn);border-radius:3px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+td[data-l=Follower]{min-width:11em}
+.cityg{display:grid;grid-template-columns:minmax(7em,auto) minmax(0,1.4fr) minmax(0,1fr);gap:12px 18px;align-items:center}
+.cb{display:flex;align-items:center;gap:8px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cb i{display:block;height:14px;border-radius:3px;min-width:2px}
+.legend{display:flex;gap:14px;color:var(--mute)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.kit{--k-ink:#0f0f0f;--k-mute:#606060;--k-line:#e5e5e5;background:#fff;color:var(--k-ink);border-radius:14px;overflow:hidden;border:1px solid var(--line);font-size:15px;align-self:start}
+.ktop{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:18px;align-items:center;padding:24px;background:linear-gradient(120deg,#f9a03f,#e1306c 50%,#833ab4);color:#fff}
+.kph{width:96px;height:96px;border-radius:50%;object-fit:cover;border:3px solid #fff;background:#fff}
+.kini{display:grid;place-items:center;font:700 34px Roboto,system-ui,sans-serif;color:#e1306c}
+.kid h2{font-size:30px;font-weight:700;color:#fff}
+.kh{font-weight:500;margin-top:4px}
+.kbio{margin-top:6px;opacity:.95;max-width:52ch}
+.kcon{display:grid;gap:2px;text-align:right;font-size:13px}
+.kcon b{font-size:15px}
+.kstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-bottom:1px solid var(--k-line)}
+.kstats div{padding:16px 20px;border-left:1px solid var(--k-line)}
+.kstats div:first-child{border-left:0}
+.kstats b{display:block;font:700 28px/1.1 Roboto,system-ui,sans-serif;letter-spacing:-.02em}
+.kstats span{font-size:13px;color:var(--k-mute)}
+.kgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 28px;padding:20px 24px}
+.kit h3{font-size:14px;font-weight:700;margin-bottom:10px;color:var(--k-ink)}
+.kbar{display:grid;grid-template-columns:minmax(6.5em,auto) minmax(0,1fr) 3.4em;gap:8px;align-items:center;font-size:13px;margin-bottom:7px}
+.kbar div{height:10px;background:#f2f2f2;border-radius:3px;overflow:hidden}
+.kbar i{display:block;height:100%;border-radius:3px}
+.kbar b{text-align:right;font-variant-numeric:tabular-nums}
+.kgen{display:flex;height:14px;border-radius:4px;overflow:hidden;margin-bottom:6px}
+.kgen i{display:block;height:100%}
+.kleg{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;margin-bottom:12px}
+.kleg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}
+.kask{margin:0;padding-left:20px;display:grid;gap:8px}
+.kask span{display:block;font-size:13px;color:var(--k-mute)}
+.kpast,.krates{padding:0 24px 20px}
+.kpg{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.kpg div{border:1px solid var(--k-line);border-radius:10px;padding:12px}
+.kpg p{font-size:13px;color:var(--k-mute);margin:4px 0 6px}
+.kpg span{font-size:13px;font-weight:700;color:#c1135a}
+.krates table{font-size:14px}
+.krates td{padding:8px 0;border-bottom:1px solid var(--k-line)}
+.krates td+td{text-align:right;font-weight:700;white-space:nowrap}
+.kfoot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;padding:12px 24px;background:#f7f7f7;font-size:13px;color:var(--k-mute)}
+.kmute{color:var(--k-mute);font-size:13px}
+@media(max-width:600px){.ktop{grid-template-columns:auto minmax(0,1fr);padding:18px}.kcon{grid-column:1/-1;text-align:left}.kph{width:72px;height:72px}.kid h2{font-size:24px}.kstats{grid-template-columns:repeat(2,minmax(0,1fr))}.kstats div:nth-child(3){border-left:0}.kstats div:nth-child(n+3){border-top:1px solid var(--k-line)}.kgrid{grid-template-columns:minmax(0,1fr);padding:16px}.kpast,.krates{padding:0 16px 16px}}
+@media print{.side,.head,.kit-edit,.toast{display:none!important}.app,.kwrap{display:block}main{padding:0;max-width:none}body{background:#fff}.kit{border:0;border-radius:0}.kit,.kit *{-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{size:A4;margin:10mm}}
+.score{display:grid;grid-template-columns:2.2em minmax(60px,1fr);gap:8px;align-items:center;font-variant-numeric:tabular-nums}
+.prow{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) auto;gap:10px;align-items:center;margin-bottom:10px;font-variant-numeric:tabular-nums}
+.trow{margin-bottom:14px}
+.trow:first-of-type .meter i{background:var(--hl)}
+.theme{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;padding:16px 0;border-top:1px solid var(--line)}
+.theme:first-of-type{border-top:0}
+.rank{font:700 24px Roboto,system-ui,sans-serif;color:var(--acc)}
+.src{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:4px;font-size:14px}
+.src li{padding:6px 10px;background:var(--soft);border-radius:6px}
+.idea{margin-top:10px;padding:12px;background:var(--hl-t);border-radius:10px;border:1px solid color-mix(in srgb,#e1306c 25%,transparent)}
+.quote{padding:8px 12px;border-left:3px solid var(--acc);background:var(--soft);border-radius:0 6px 6px 0;font-size:14px}
+.tcard{display:grid;gap:8px;align-content:start}
+.av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font:700 15px Roboto,system-ui,sans-serif;color:#fff;flex:none}
+.tags{display:flex;flex-wrap:wrap;gap:4px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:13px;color:var(--mute);font-weight:500;padding:8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td select,.mini{min-height:36px;padding:4px 8px;font-size:14px;width:auto}
+.prow2{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;padding:14px 0;border-top:1px solid var(--line)}
+.prow2:first-child{border-top:0}
+.post{white-space:pre-wrap;font-size:14px;min-height:110px}
+.drop{border:2px dashed color-mix(in srgb,var(--ink) 25%,transparent);border-radius:10px;padding:22px;text-align:center;display:grid;gap:8px;justify-items:center;cursor:pointer}
+.drop:hover,.drop.over{border-color:var(--grn);background:var(--grn-t)}
+.drop input{border:0;padding:0;min-height:0;width:auto;max-width:100%;font-size:14px;background:none}
+.mapg{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.note{font-size:14px;color:var(--mute);padding:10px 12px;border-radius:8px;background:var(--soft)}
+.toast{position:fixed;left:50%;bottom:20px;translate:-50% 0;background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:8px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s,translate .2s;z-index:9;max-width:calc(100% - 32px)}
+.toast.on{opacity:1;translate:-50% -6px}
+.empty{padding:18px;text-align:center;color:var(--mute);border:1px dashed var(--line);border-radius:8px}
+.brief section{margin-top:24px}
+.brief h2{margin-bottom:8px}
+.brief ul{margin:6px 0 0;padding-left:20px}
+.brief li{margin:3px 0}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+@media(max-width:1000px){.g3{grid-template-columns:repeat(2,minmax(0,1fr))}.g21{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){
+.app{grid-template-columns:minmax(0,1fr)}
+.side{border-right:0;border-bottom:1px solid var(--line);position:sticky;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;padding:10px 12px;gap:8px;z-index:5}
+.nav{flex-direction:row;overflow-x:auto;order:3;width:100%;scrollbar-width:none}
+.nav a{flex:none;min-height:38px;padding:8px 12px}
+.who{margin:0 0 0 auto;padding:0}
+.who .me,.reset{display:none}
+.thsw span{display:none}
+.thsw button{min-height:32px;padding:0 9px}
+}
+@media(max-width:600px){.g2,.g3{grid-template-columns:minmax(0,1fr)}.cityg{grid-template-columns:minmax(5.5em,auto) minmax(0,1fr) minmax(0,.8fr);gap:10px}.fig{min-height:210px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mute);font-size:13px;text-align:left}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="logo"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#f9a03f"/><stop offset=".55" stop-color="#e1306c"/><stop offset="1" stop-color="#833ab4"/></linearGradient></defs><rect width="28" height="28" rx="8" fill="url(#lg)"/><path d="M4 15h5l2.5-6 4 11 2.5-5H24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>CreatorPulse</div>
+    <nav class="nav" id="nav" aria-label="Main"></nav>
+    <div class="who"><div class="me" id="me"></div><div class="thsw" role="group" aria-label="Colour theme"><button type="button" data-th="system" aria-pressed="true" title="Follow device setting"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 2a6 6 0 0 1 0 12z" fill="currentColor"/></svg><span>Auto</span></button><button type="button" data-th="light" aria-pressed="false"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3.2" fill="currentColor"/><g stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M8 1v1.6M8 13.4V15M1 8h1.6M13.4 8H15M3 3l1.1 1.1M11.9 11.9 13 13M3 13l1.1-1.1M11.9 4.1 13 3"/></g></svg><span>Light</span></button><button type="button" data-th="dark" aria-pressed="false"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 10.2A6 6 0 0 1 5.8 2.5a6 6 0 1 0 7.7 7.7z" fill="currentColor"/></svg><span>Dark</span></button></div><button class="reset" id="reset" type="button">Reset sample data</button></div>
+  </aside>
+  <main id="main" tabindex="-1"></main>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+const KEY='creatorpulse-mvp-v1';
+const D=864e5,now=()=>Date.now(),ago=(d,h=0)=>now()-d*D-h*36e5,ahead=(d,hh=19)=>{const t=new Date();t.setDate(t.getDate()+d);t.setHours(hh,0,0,0);return t.getTime()};
+const uid=()=>Math.random().toString(36).slice(2,9);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const enc=encodeURIComponent;
+const rel=t=>{const d=(now()-t)/D;if(d<0){const a=-d;return a<1?'today':'in '+Math.round(a)+'d'}return d<1/24?'just now':d<1?Math.round(d*24)+'h ago':Math.round(d)+'d ago'};
+const when=t=>new Date(t).toLocaleString('en-IN',{weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
+const COLORS=['#d1293d','#1f6b4f','#3b4bd8','#9a3fb5','#b8860b','#0f7c91','#c2185b'];
+const avc=s=>COLORS[[...s].reduce((a,c)=>a+c.charCodeAt(0),0)%COLORS.length];
+const ini=s=>s.replace(/^@/,'').split(/[\s._]+/).filter(Boolean).map(w=>w[0]).slice(0,2).join('').toUpperCase()||'?';
+const fmtK=n=>n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e3?(n/1e3).toFixed(1)+'k':String(n);
+const first=p=>(p.name||p.handle||'there').replace(/^@/,'').split(/[\s._]/)[0];
+const $=id=>document.getElementById(id);
+
+/* ---------- platforms ---------- */
+const PLAT=[['Instagram','#b5179e'],['YouTube','#c62828'],['TikTok','#0f7c91'],['X','#6b6b6b'],['Facebook','#3b5bdb'],['Threads','#8d6e63'],['LinkedIn','#1f6b4f'],['Reddit','#e67e22'],['Snapchat','#b8a000'],['Telegram','#2aa1d8'],['Discord','#7a5af5'],['WhatsApp channel','#25a55f'],['Email','#5e5850'],['Other','#8a8a8a']];
+const SOCIAL=PLAT.slice(0,12).map(p=>p[0]);
+const pcol=p=>(PLAT.find(x=>x[0]===p)||PLAT[PLAT.length-1])[1];
+const pchip=(p,extra='')=>`<span class="chip pchip"><i style="background:${pcol(p)}"></i>${esc(p)}${extra}</span>`;
+const LIMIT={X:280,Threads:500,Instagram:2200};
+const INTENT={X:t=>'https://twitter.com/intent/tweet?text='+enc(t),Threads:t=>'https://www.threads.net/intent/post?text='+enc(t),'WhatsApp channel':t=>'https://wa.me/?text='+enc(t),Telegram:t=>'https://t.me/share/url?url='+enc(t)};
+const HOME={Instagram:'https://www.instagram.com/',YouTube:'https://studio.youtube.com/',TikTok:'https://www.tiktok.com/upload',Facebook:'https://www.facebook.com/',LinkedIn:'https://www.linkedin.com/feed/',Reddit:'https://www.reddit.com/submit',Snapchat:'https://web.snapchat.com/',Discord:'https://discord.com/app'};
+const API={
+  Instagram:['Phase 1','Instagram API: read comments; send DMs to people who messaged you first. Needs a Business or Creator account and Meta app review.'],
+  YouTube:['Phase 1','YouTube Data API v3: read public comments on your videos. Google sign-in, daily quota.'],
+  Facebook:['Phase 2','Pages API: read and publish Page posts. Needs Page admin access and Meta app review.'],
+  Threads:['Phase 2','Threads API: publish posts and read replies. Needs Meta app review.'],
+  Discord:['Phase 2','A bot in your server can read channels and post announcements.'],
+  Telegram:['Phase 2','A bot added to your channel or group can post and read messages.'],
+  X:['Later','X API can post and read replies, on a paid access tier.'],
+  Reddit:['Later','Reddit Data API; commercial use needs an agreement with Reddit.'],
+  TikTok:['Copy and import','No comment-reading API for creator apps; posting goes through TikTok’s app review.'],
+  LinkedIn:['Copy and import','Posting needs LinkedIn app approval; comments are partner-only.'],
+  Snapchat:['Copy and import','No public API for posting or reading replies.'],
+  'WhatsApp channel':['Copy and import','No public API for channels.']
+};
+
+/* ---------- sample data ---------- */
+function seedKit(){return{photo:'',er:6.8,gender:{Women:58,Men:41,Other:1},ages:{'13–17':9,'18–24':56,'25–34':29,'35+':6},past:[
+  {id:uid(),brand:'Notewise',what:'2 reels and a story set for a note-taking app launch',result:'96k views · 1,240 sign-ups with my code'},
+  {id:uid(),brand:'ByteCamp',what:'YouTube integration for a 6-week web development course',result:'41k views · 310 enrolments'},
+  {id:uid(),brand:'Penline Stationery',what:'Back-to-college study desk reel',result:'58k views · 4.1k saves'}]}}
+function seedCities(){return{Pune:14800,Mumbai:11200,Bengaluru:9600,Hyderabad:7400,Delhi:6900,Chennai:4100,Nagpur:2600,Kolkata:2300}}
+function seed(){
+  const R=(text,fan,d,votes,platform,extra={})=>({id:uid(),text,fan,at:ago(d,3),votes,status:'new',tag:null,link:'',platform,...extra});
+  const fans=[
+    {id:'f1',name:'Aanya Shah',handle:'@aanya.s',platform:'Instagram',city:'Pune',email:'aanya@example.com',phone:'',core:true},
+    {id:'f2',name:'Isha Bhat',handle:'@isha.b',platform:'Instagram',city:'Pune',email:'',phone:'+91 90000 00012',core:true},
+    {id:'f3',name:'Zoya Rahman',handle:'@zoya.r',platform:'Instagram',city:'Pune',email:'zoya@example.com',phone:'',core:true},
+    {id:'f4',name:'Kabir Joshi',handle:'@kabir.j',platform:'YouTube',city:'Mumbai',email:'kabir@example.com',phone:'',core:true},
+    {id:'f5',name:'Pooja Nair',handle:'@pooja.n',platform:'Instagram',city:'Pune',email:'',phone:'+91 90000 00015',core:true},
+    {id:'f6',name:'Mira Patil',handle:'@mira.p',platform:'Threads',city:'Pune',email:'mira@example.com',phone:'',core:true},
+    {id:'f7',name:'Tara Kulkarni',handle:'@tara_k',platform:'YouTube',city:'Pune',email:'tara@example.com',phone:'',core:true}
+  ];
+  return {v:4,imports:[],dismissed:[],
+    creator:{name:'Meera Rao',handle:'@meera.learns',email:'collabs@meera.example',city:'Pune',cities:seedCities(),kit:seedKit(),niche:'Study skills and beginner coding for Indian students',bio:'Practical study systems, exam prep and first-step coding for college students and freshers.',followers:{Instagram:48200,YouTube:12600,Threads:3100,X:2400,'WhatsApp channel':1800},avgViews:'18k average reel views',audience:'58% women, 17–26; college students and freshers; top cities Pune, Bengaluru, Hyderabad',rates:'Reel ₹18,000 · YouTube integration ₹30,000 · Story set ₹6,000 · Live workshop ₹25,000'},
+    requests:[
+      R('Can you do a full daily study routine video for college students?','@aanya.s',2,34,'Instagram'),
+      R('Please share your study timetable step by step, how do you plan the week?','@kabir.j',1,21,'YouTube'),
+      R('Best free resources to learn coding without paying for a course?','@tara_k',4,18,'YouTube'),
+      R('Which programming language should a non-CS student start with?','@isha.b',3,29,'Instagram'),
+      R('Python vs JavaScript for a first coding job, does it really matter?','@neel.v',6,12,'YouTube'),
+      R('How do you deal with exam anxiety the night before a paper?','@zoya.r',2,25,'Instagram'),
+      R('Mock tests for exams: helpful or a waste of time?','@arnav__',9,9,'Instagram'),
+      R('Cheap alternatives to expensive coaching please!','@mira.p',5,16,'Threads'),
+      R('Affordable tablet for taking notes on a student budget?','@vihaan.r',11,7,'Threads'),
+      R('How do I get my first internship with no experience?','@anika.d',1,22,'Instagram'),
+      R('Paid certificate vs free course, which do recruiters value for a job?','@reyansh',8,14,'YouTube'),
+      R('Can you collab with a senior engineer for a live Q&A?','@pooja.n',5,19,'Instagram'),
+      R('Spoken English videos please, I freeze when I have to speak in class','@yash.m',12,6,'Instagram'),
+      R('Which note-taking app do you use, Notion or OneNote? Worth paying?','@diyaaa',3,10,'X'),
+      R('Study tips for students who can\'t focus for more than 10 minutes?','Sunita P.',4,8,'Facebook'),
+      R('When is the next Pune meetup? I missed the last one','@zoya.r',3,15,'Instagram'),
+      R('Please do another in-person event in Pune!','@pooja.n',6,11,'Instagram'),
+      R('Pomodoro study routine for beginners','@aanya.s',13,11,'Instagram',{status:'planned'}),
+      R('How do I revise a full syllabus for exams in 30 days?','@isha.b',15,31,'Instagram',{status:'addressed',link:'instagram.com/p/sample-30-day-revision'}),
+      R('I\'m a video editor, would love to cut your reels. Portfolio in bio!','@arjun.edits',3,12,'Instagram'),
+      R('Aspiring edtech creator here, how did you start your channel?','@nisha.makes',5,9,'YouTube'),
+      R('I shoot desk-setup and course promo photos, would love to work with you','@sana.clicks',7,6,'Instagram'),
+      R('Software engineer at a product company here, happy to fact-check your coding tutorials','@imran.codes',6,17,'X'),
+      R('I design YouTube thumbnails, DM me if you need help','@rohan.designs',9,4,'Threads')
+    ],
+    talent:[
+      {id:'t1',name:'Arjun Mehta',handle:'@arjun.edits',platform:'Instagram',role:'Video editor',skills:['Reels editing','Screen recordings','Captions'],city:'Pune',email:'arjun@example.com',phone:'+91 90000 00021',url:'portfolio.example/arjun',aspiring:false,from:'comment'},
+      {id:'t2',name:'Imran Sheikh',handle:'@imran.codes',platform:'X',role:'Expert',skills:['Code review','Interview prep','Live Q&A'],city:'Pune',email:'imran@example.com',phone:'',url:'',aspiring:false,from:'comment'},
+      {id:'t3',name:'Kavya Iyer',handle:'@kavya.writes',platform:'Instagram',role:'Writer',skills:['Lesson scripts','Captions'],city:'Bengaluru',email:'kavya@example.com',phone:'',url:'portfolio.example/kavya',aspiring:true,from:'manual'}
+    ],
+    work:[
+      {id:uid(),tid:'t1',work:'Edit a video',status:'agreed',ch:'WhatsApp',at:ago(2)},
+      {id:uid(),tid:'t2',work:'Expert guest',status:'messaged',ch:'Email',at:ago(1)}
+    ],
+    brands:[
+      {id:uid(),brand:'CodeSprout Academy',contact:'Ritika, partnerships',via:'Email',email:'ritika@codesprout.example',handle:'',ask:'2 reels and a story set for their beginner Python coding bootcamp launch. Honest review, no script approval.',budget:'₹25,000–40,000',due:ahead(21),status:'negotiating',at:ago(4)},
+      {id:uid(),brand:'Shiksha Notes',contact:'Shiksha team',via:'Instagram',email:'',handle:'@shikshanotes.app',ask:'30-day study routine challenge on YouTube using their note-taking app, with weekly check-ins.',budget:'₹15,000–20,000',due:ahead(30),status:'new',at:ago(1)},
+      {id:uid(),brand:'LingoLeap',contact:'Dev, marketing',via:'Email',email:'dev@lingoleap.example',handle:'',ask:'One spoken English reel featuring their AI speaking coach.',budget:'₹8,000–12,000',due:ahead(25),status:'new',at:ago(2)},
+      {id:uid(),brand:'RankBoost Test Series',contact:'Affiliate desk',via:'Instagram',email:'',handle:'@rankboost.in',ask:'Affiliate links on 10 mock test packs, commission only.',budget:'Commission only',due:ahead(10),status:'declined',at:ago(9)}
+    ],
+    fans,
+    events:[
+      {id:'e1',title:'Pune study-with-me meetup and coding help desk',type:'In person',at:ahead(16,17),city:'Pune',venue:'CreatorPulse Studio (sample)',address:'Lane 6, Koregaon Park, Pune 411001',map:'maps.example/creatorpulse-studio',link:'',notes:'Bring your laptop and one problem you are stuck on; we will solve them together.',cap:25,ticket:'Free for invited fans',privateVenue:true,
+        announced:{Instagram:ago(1),'WhatsApp channel':ago(1)},
+        invites:{f1:{s:'confirmed',at:ago(1)},f2:{s:'invited',at:ago(1)},f3:{s:'confirmed',at:ago(1)},f5:{s:'invited',at:ago(1)}}},
+      {id:'e2',title:'Live Q&A: landing your first tech internship',type:'Online',at:ahead(5),city:'',venue:'',address:'',map:'',link:'meet.example/meera-live',notes:'Bring your questions; the top 10 fan requests go first.',cap:200,ticket:'Free',privateVenue:false,announced:{Instagram:ago(2),YouTube:ago(2),X:ago(2)},invites:{}},
+      {id:'e3',title:'Exam-season revision sprint',type:'Online',at:ago(6),city:'',venue:'',address:'',map:'',link:'meet.example/meera-revise',notes:'',cap:150,ticket:'Free',privateVenue:false,announced:{Instagram:ago(12),YouTube:ago(12)},
+        invites:{f1:{s:'attended',at:ago(9)},f2:{s:'attended',at:ago(9)},f3:{s:'attended',at:ago(9)},f4:{s:'declined',at:ago(9)},f6:{s:'attended',at:ago(9)}}}
+    ],
+    content:[
+      {id:uid(),title:'Revise a full syllabus in 30 days: my exam plan',topic:'Exam prep',status:'published',link:'instagram.com/p/sample-30-day-revision',views:41200,platform:'Instagram',at:ago(9)},
+      {id:uid(),title:'Pomodoro study-with-me for beginners',topic:'Study routines & focus',status:'planned',link:'',views:0,platform:'Instagram',at:ago(4)}
+    ],
+    outcomes:[
+      {id:uid(),k:'Request addressed',l:'Revising a full syllabus in 30 days',at:ago(6)},
+      {id:uid(),k:'Core fans attended',l:'Exam-season revision sprint',at:ago(6),n:4},
+      {id:uid(),k:'Talent agreed to work',l:'Arjun Mehta: video edit',at:ago(2)}
+    ],
+    history:[3,5,4,6,5,7,6],
+    ui:{}
+  };
+}
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
+if(!S||S.v!==4){
+  const old=S;S=seed();
+  if(old&&old.creator&&old.creator.followers)S.creator.followers=old.creator.followers;
+  if(old&&Array.isArray(old.imports)&&old.imports.length){S.imports=old.imports;S.requests.push(...(old.requests||[]).filter(r=>r.importId));S.content.push(...(old.content||[]).filter(c=>c.importId))}
+}
+delete S.msgs;
+if(!S.creator.kit||typeof S.creator.kit!=='object')S.creator.kit=seedKit();
+delete S.hours;
+if(!S.creator.cities||typeof S.creator.cities!=='object')S.creator.cities=seedCities();
+S.ui={filter:'all',plat:'',q:'',role:'',ik:'comments',ip:'YouTube',asks:true,open:[],sel:{},work:{},det:{},brt:{},bfilter:'open',cmin:40,...S.ui};S.ui.via=S.ui.via||{};S.ui.draft=S.ui.draft||{};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+/* ---------- demand grouping (transparent keyword model) ---------- */
+const TOPICS=[
+  ['Study routines & focus',['routine','timetable','schedule','plan the week','focus','pomodoro','productiv','study-with-me']],
+  ['Coding & tech skills',['coding','programming','python','javascript','html','dsa','web dev','sql','laptop']],
+  ['Exam prep',['exams','exam ','mock test','syllabus','revis','jee','neet','boards','paper']],
+  ['Free & budget learning',['free','budget','afford','cheap','under ₹','scholarship','expensive']],
+  ['Internships & careers',['internship','resume','placement','recruiter','job','interview','career']],
+  ['Courses & app reviews',[' vs ','review','worth','certificate','course',' app','notion','onenote']],
+  ['Expert & live sessions',['engineer','live','q&a','expert','mentor','ama']],
+  ['Meetups & events',['meetup','meet up','event','in-person','in person']],
+  ['Spoken English & confidence',['english','speak','communication','confidence','stage fear']]
+];
+const IDEAS={
+  'Study routines & focus':'Real-time study day with me: timetable, Pomodoro blocks and how I plan the week, with a 2-hour version for busy students',
+  'Coding & tech skills':'Python or JavaScript first? A 4-week starter path for non-CS students, with free practice sites',
+  'Exam prep':'Exam anxiety: a night-before checklist and a 30-day revision plan you can copy',
+  'Free & budget learning':'Learn for free: 10 resources that replace expensive coaching, compared honestly',
+  'Internships & careers':'First internship with zero experience: resume, portfolio project and where to apply',
+  'Courses & app reviews':'Paid certificate vs free course: what recruiters actually check, and 3 study apps tested',
+  'Expert & live sessions':'Live Q&A with a senior engineer using your top 10 fan questions',
+  'Meetups & events':'Plan the next in-person meetup and invite your core fans first',
+  'Spoken English & confidence':'Speak up in class: a 7-day spoken English drill for shy students'
+};
+const TALENT=/\b(i'?m an? |i am an? |i do |i edit|i shoot|i design|i write|i make|aspiring|portfolio|hire me|freelanc|happy to (help|fact|edit|shoot|design|write)|would love to (work|cut|edit|shoot|collab)|dm me if)/i;
+const ROLES=[['Expert',/engineer|teacher|professor|tutor|mentor|educator|alum|phd|developer/i],['Aspiring creator',/aspiring|start(ed)? (my|your) channel|new creator/i],['Video editor',/edit|cut your|reels/i],['Photographer',/photo|shoot/i],['Designer',/design|thumbnail|animat/i],['Writer',/script|writ|caption/i]];
+const isTalent=r=>TALENT.test(r.text);
+const roleOf=t=>(ROLES.find(r=>r[1].test(t))||['Creative'])[0];
+function topicOf(r){
+  if(r.tag)return r.tag;
+  const t=' '+r.text.toLowerCase()+' ';let best='Unsorted',sc=0;
+  for(const[n,ks]of TOPICS){const h=ks.filter(k=>t.includes(k)).length;if(h>sc){sc=h;best=n}}
+  return best;
+}
+const demandReqs=()=>S.requests.filter(r=>!isTalent(r));
+function clusters(){
+  const m={};
+  for(const r of demandReqs()){const t=topicOf(r);(m[t]=m[t]||{t,reqs:[]}).reqs.push(r)}
+  return Object.values(m).map(c=>{
+    const open=c.reqs.filter(r=>r.status!=='addressed'),votes=open.reduce((a,r)=>a+r.votes,0);
+    const recent=c.reqs.filter(r=>r.at>ago(7)).length,prior=c.reqs.filter(r=>r.at<=ago(7)&&r.at>ago(14)).length;
+    return{...c,open,votes,score:open.length*10+votes,recent,prior,addressed:c.reqs.length-open.length};
+  }).sort((a,b)=>b.score-a.score);
+}
+const handleKey=h=>String(h||'').toLowerCase().replace(/^@/,'');
+function spotted(){
+  const have=new Set(S.talent.map(t=>handleKey(t.handle)));
+  return S.requests.filter(r=>isTalent(r)&&!have.has(handleKey(r.fan))&&!S.dismissed.includes(r.id));
+}
+/* engagement score: every signal is counted and weighted in the open */
+const MEET=/meet ?up|in-person|in person|meet you|offline/i,EVT=/\bevents?\b|\blive\b|q&a|session|workshop|webinar|\bama\b/i;
+const WEIGHTS=[['likes','Like on their comments',1],['meetup','Meetup request',15],['event','Event request',10],['req','Other request',4],['att','Event attended',10]];
+const askKind=t=>MEET.test(t)?'meetup':EVT.test(t)?'event':'req';
+function fanScores(){
+  const m={},tal=new Set(S.talent.map(t=>handleKey(t.handle)));
+  const get=(hd,p)=>{const k=handleKey(hd);if(!k)return null;return m[k]=m[k]||{k,handle:hd,platform:p,likes:0,req:0,event:0,meetup:0,att:0}};
+  for(const r of demandReqs()){const x=get(r.fan,r.platform);if(!x)continue;x.likes+=r.votes||0;x[askKind(r.text)]++}
+  for(const fn of S.fans){const x=get(fn.handle,fn.platform);if(!x)continue;x.fan=fn;x.att=S.events.filter(e=>e.invites[fn.id]&&e.invites[fn.id].s==='attended').length}
+  for(const x of Object.values(m)){if(!x.fan){x.fan=S.fans.find(q=>handleKey(q.handle)===x.k)}x.score=WEIGHTS.reduce((s,[k,,w])=>s+x[k]*w,0);x.core=!!(x.fan&&x.fan.core);x.talent=tal.has(x.k)}
+  return Object.values(m).filter(x=>x.score>0||x.core).sort((p,q)=>q.score-p.score);
+}
+const cmin=()=>Number(S.ui.cmin)||40;
+function engaged(){return fanScores().filter(x=>!x.core&&!x.talent&&x.score>=cmin())}
+const reqCount=f=>S.requests.filter(r=>handleKey(r.fan)===handleKey(f.handle)).length;
+
+/* ---------- metrics ---------- */
+const wk=()=>S.outcomes.filter(o=>o.at>ago(7));
+const wscfo=()=>wk().reduce((a,o)=>a+(o.n||1),0);
+const addOutcome=(k,l,n)=>S.outcomes.push({id:uid(),k,l,at:now(),n});
+const totalF=()=>Object.values(S.creator.followers||{}).reduce((a,b)=>a+b,0);
+const myPlats=()=>Object.keys(S.creator.followers||{}).filter(p=>S.creator.followers[p]>0);
+const nextEvent=()=>S.events.filter(e=>e.at>now()).sort((a,b)=>a.at-b.at)[0];
+const coreFans=()=>S.fans.filter(f=>f.core);
+
+/* ---------- import ---------- */
+let IMP=null;
+const norm=s=>String(s??'').toLowerCase().replace(/[\s_\-.:,!?'"]/g,'');
+const CAND={text:['textoriginal','textdisplay','comment','message','text','body','content','reply'],author:['authordisplayname','username','author','user','from','commenter','name','handle'],date:['publishedat','createdtime','createdat','timestamp','date','time','posted'],likes:['likecount','likes','upvotes','votes','score','reactions','hearts'],title:['title','caption','description','text','name','post'],link:['permalink','permalinkurl','url','link','shortcode'],views:['views','viewcount','videoviews','plays','impressions','reach']};
+const FIELDS={comments:[['text','Comment'],['author','Author'],['date','Date'],['likes','Likes']],posts:[['title','Post title'],['link','Link'],['views','Views'],['likes','Likes'],['date','Date']]};
+function guess(cols,f){const last=c=>norm(c.split('.').pop());for(const k of CAND[f]){const c=cols.find(c=>last(c)===k);if(c)return c}for(const k of CAND[f]){const c=cols.find(c=>norm(c).includes(k));if(c)return c}return''}
+function csv(t){
+  const h=t.split('\n')[0],n=ch=>(h.match(new RegExp(ch,'g'))||[]).length,d=n('\t')>n(',')?'\t':n(';')>n(',')?';':',';
+  const out=[];let row=[],f='',q=false;
+  for(let i=0;i<t.length;i++){const ch=t[i];
+    if(q){if(ch==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=ch}
+    else if(ch==='"')q=true;else if(ch===d){row.push(f);f=''}else if(ch==='\n'){row.push(f);out.push(row);row=[];f=''}else if(ch!=='\r')f+=ch}
+  if(f||row.length){row.push(f);out.push(row)}
+  return out.filter(r=>r.some(c=>c.trim()));
+}
+function flat(o,p,out){for(const[k,v]of Object.entries(o)){const key=p?p+'.'+k:k;if(v&&typeof v==='object'&&!Array.isArray(v))flat(v,key,out);else if(Array.isArray(v)){if(v.every(x=>typeof x!=='object'))out[key]=v.join(', ')}else out[key]=v}return out}
+function readText(t){
+  t=t.replace(/^﻿/,'').trim();
+  if(!t)throw new Error('it is empty');
+  if(/^[\[{]/.test(t)){
+    let j;try{j=JSON.parse(t)}catch(e){throw new Error('the JSON is not valid')}
+    const arrs=[];(function walk(v){if(Array.isArray(v)){if(v.some(x=>x&&typeof x==='object'&&!Array.isArray(x)))arrs.push(v);v.forEach(walk)}else if(v&&typeof v==='object')Object.values(v).forEach(walk)})(j);
+    let best=null;for(const a of arrs){const rows=a.filter(x=>x&&typeof x==='object'&&!Array.isArray(x)).map(x=>flat(x,'',{}));if(!best||rows.length>best.rows.length)best={rows,cols:[...new Set(rows.flatMap(Object.keys))]}}
+    if(!best)throw new Error('no list of comments or posts was found in the JSON');return best;
+  }
+  const lines=t.split(/\r?\n/),head=csv(lines[0])[0]||[],keys=Object.values(CAND).flat();
+  if(head.length>1&&head.every(c=>c.length<40)&&head.some(c=>keys.some(k=>norm(c)===k||norm(c).endsWith(k)))){
+    const all=csv(t),cols=all[0].map(c=>c.trim());
+    return{cols,rows:all.slice(1).map(r=>Object.fromEntries(cols.map((c,i)=>[c,r[i]??''])))};
+  }
+  return{cols:['Author','Comment'],rows:lines.map(l=>l.trim()).filter(Boolean).map(l=>{const m=l.match(/^@?([\w.\- ]{1,30}):\s+(.+)$/);return m?{Author:m[1],Comment:m[2]}:{Author:'',Comment:l}})};
+}
+function autoMap(){IMP.map=Object.fromEntries(FIELDS[S.ui.ik].map(([f])=>[f,guess(IMP.cols,f)]))}
+function guessPlat(name){const n=name.toLowerCase();if(/twitter|tweet|(^|[^a-z])x([^a-z]|$)/.test(n))return'X';return SOCIAL.filter(p=>p!=='X').find(p=>n.includes(p.toLowerCase().split(' ')[0]))||''}
+function setImp(text,name){
+  try{const r=readText(text);if(!r.rows.length)throw new Error('no rows were found');const gp=guessPlat(name);if(gp)S.ui.ip=gp;IMP={name,...r};autoMap()}
+  catch(e){IMP=null;toast('Could not read '+name+': '+e.message)}
+}
+const toTime=v=>{if(v==null||v==='')return now();const n=+v;if(!isNaN(n)&&n>0)return Math.min(n<1e12?n*1000:n,now());const t=Date.parse(v);return isNaN(t)?now():Math.min(t,now())};
+const ASK=/\?|\bplease\b|\bpls\b|\bplz\b|can you|could you|would you|make a|do a |video on|tutorial|review|how (to|do|can)|which|what('s| is| are| should)|suggest|recommend|routine for|talk about|next video|meetup|event/i;
+function impPlan(){
+  const m=IMP.map,num=v=>+String(v??'').replace(/[^\d.]/g,'')||0,g=(r,f)=>m[f]?String(r[m[f]]??'').trim():'';
+  const rows=IMP.rows.map(r=>({text:g(r,'text'),author:g(r,'author'),at:toTime(m.date?r[m.date]:''),likes:num(m.likes?r[m.likes]:0),title:g(r,'title'),link:g(r,'link'),views:num(m.views?r[m.views]:0)}));
+  const posts=S.ui.ik==='posts',have=new Set(posts?S.content.map(c=>norm(c.link||c.title)):S.requests.map(r=>norm(r.text))),seen=new Set;
+  let dup=0,skip=0,empty=0,tal=0;const keep=[];
+  for(const x of rows){x.flag='';const k=norm(posts?(x.link||x.title):x.text);
+    if(!k){empty++;x.flag='Empty';continue}
+    if(have.has(k)||seen.has(k)){dup++;x.flag='Duplicate';continue}seen.add(k);
+    if(!posts&&TALENT.test(x.text)){tal++;x.flag='Talent';keep.push(x);continue}
+    if(!posts&&S.ui.asks&&!ASK.test(x.text)){skip++;x.flag='Skipped';continue}
+    keep.push(x)}
+  return{rows,keep,dup,skip,empty,tal};
+}
+const sampleData=()=>{const iso=d=>new Date(ago(d,5)).toISOString();return{
+  yt:['youtube_comments.csv','Comment ID,Author,Comment,Like count,Published at\n'+[
+    ['@riya.k','Please do a full study routine for engineering students!',48,1],['@devansh','Love this video, the editing is so good',12,1],['@tanvi_s','Which laptop do you use for coding?',31,2],['@arjunp','Can you review the new AI tutor app?',27,2],['@meghna','Great as always',5,3],['@kiran.r','How do I prepare for placement interviews in 3 months?',22,3],['@lens.by.leo','I\'m a videographer in Pune, would love to shoot with you',8,4],['@noor','First!',1,4],['@ishaan','What order should I learn HTML, CSS and JavaScript in?',15,5],['@riya.k','Please do a full study routine for engineering students!',48,1]
+  ].map((r,i)=>`c${i+1},${r[0]},"${r[1].replace(/"/g,'""')}",${r[2]},${iso(r[3])}`).join('\n')],
+  ig:['instagram_comments.json',JSON.stringify({data:[
+    {id:'1801',username:'pooja.n',text:'Can you do a weekly study plan for working students?',like_count:36,timestamp:iso(1)},
+    {id:'1802',username:'rahul_dev',text:'Which DSA course is best for beginners?',like_count:14,timestamp:iso(2)},
+    {id:'1803',username:'ananya.m',text:'Obsessed with your notes',like_count:9,timestamp:iso(2)},
+    {id:'1804',username:'notes.by.sara',text:'Please talk about exam burnout and sleep!',like_count:21,timestamp:iso(3)},
+    {id:'1805',username:'aspiring.ayesha',text:'Aspiring creator here, would love to collab on a beginner coding series',like_count:7,timestamp:iso(4)}]},null,2)],
+  posts:['post_stats.csv','Post title,Permalink,Views,Likes,Date\n'+[
+    ['Python for beginners: week 1','youtube.com/watch?v=sample1',18400,1320,6],['3 study apps, 1 exam week','youtube.com/watch?v=sample2',26900,2210,12],['Is the Pomodoro method worth it?','youtube.com/watch?v=sample3',9700,640,19]
+  ].map(r=>`"${r[0]}",${r[1]},${r[2]},${r[3]},${iso(r[4])}`).join('\n')]
+}};
+const TEMPLATE='Platform,Author,Comment,Likes,Date\nInstagram,@fan.name,"Can you do a study plan for exams?",12,2026-12-01\n';
+
+/* ---------- message builders ---------- */
+const safeH=h=>{h=String(h||'').replace(/^@/,'');return/^[A-Za-z0-9._-]{1,60}$/.test(h)?h:''};
+const VIA=[['Instagram','paste'],['WhatsApp','fill'],['Email','fill'],['X','paste'],['Threads','paste'],['Facebook','paste'],['LinkedIn','paste'],['TikTok','paste'],['Telegram','paste'],['Reddit','fill'],['Snapchat','paste']];
+const viaOf=t=>S.ui.via[t.id]||(VIA.some(v=>v[0]===t.platform)?t.platform:'Instagram');
+const handleOn=(t,v)=>((t.handles||{})[v]!==undefined?t.handles[v]:t.handle)||'';
+function sendVia(t,v,from,subj){
+  const h=safeH(handleOn(t,v)),nm=esc(first(t));
+  const L=(k,to,label,href)=>`<a class="btn p" target="_blank" rel="noopener" href="${esc(href)}" data-send="${k}" data-to="${esc(to)}" data-from="${from}" data-name="${nm}" data-subj="${esc(subj||'')}">${label}</a>`;
+  if(v==='WhatsApp')return t.phone?L('wa',t.phone,'Open WhatsApp chat','https://wa.me/'+t.phone.replace(/\D/g,'')):'';
+  if(v==='Email')return t.email?L('mail',t.email,'Open email','mailto:'+t.email):'';
+  if(!h)return'';
+  const u={Instagram:['Open Instagram DM','https://ig.me/m/'+h],X:['Open their X profile','https://x.com/'+h],Threads:['Open their Threads profile','https://www.threads.net/@'+h],Facebook:['Open Messenger chat','https://m.me/'+h],LinkedIn:['Open their LinkedIn profile','https://www.linkedin.com/in/'+h],TikTok:['Open their TikTok profile','https://www.tiktok.com/@'+h],Telegram:['Open Telegram chat','https://t.me/'+h],Snapchat:['Open Snapchat','https://www.snapchat.com/add/'+h]}[v];
+  if(v==='Reddit')return L('reddit',h,'Open Reddit message','https://www.reddit.com/message/compose/?to='+h);
+  return u?L('dm',h,u[0],u[1]):'';
+}
+const VIAHOW={Instagram:'Instagram opens the chat but doesn\'t allow pre-filled text: the message is copied, so paste it and press Send.',WhatsApp:'WhatsApp opens with the whole message typed in. Press Send.',Email:'Your email app opens with the subject and message filled in. Press Send.',X:'Opens their profile and copies the message. Tap Message, paste, Send. They may need to accept message requests.',Threads:'Threads has no DMs yet: it opens their profile with the message copied, so reply on a post or use Instagram.',Facebook:'Opens a Messenger chat with the message copied. Paste and press Send.',LinkedIn:'Opens their profile with the message copied. Tap Message (needs a connection or InMail), paste, Send.',TikTok:'Opens their profile with the message copied. TikTok only allows DMs between people who follow each other.',Telegram:'Opens the Telegram chat with the message copied. Paste and press Send.',Reddit:'Opens a Reddit private message with the subject and text filled in. Press Send.',Snapchat:'Opens their Snapchat profile with the message copied. Add them, then paste and send.'};
+const keepDraft=id=>{const ta=$("wm-"+id);if(ta&&ta.value)S.ui.draft[id]=ta.value};
+function sendLinks(p,from,subj){
+  const h=safeH(p.handle),out=[],nm=esc(first(p));
+  const L=(k,to,label,href)=>`<a class="btn" target="_blank" rel="noopener" href="${esc(href)}" data-send="${k}" data-to="${esc(to)}" data-from="${from}" data-name="${nm}" data-subj="${esc(subj||'')}">${label}</a>`;
+  if(h&&p.platform==='Instagram')out.push(L('dm',h,'Instagram DM','https://ig.me/m/'+h));
+  if(h&&p.platform==='X')out.push(L('dm',h,'Open on X','https://x.com/'+h));
+  if(h&&p.platform==='Threads')out.push(L('dm',h,'Open on Threads','https://www.threads.net/@'+h));
+  if(h&&p.platform==='Telegram')out.push(L('dm',h,'Telegram','https://t.me/'+h));
+  if(h&&p.platform==='YouTube')out.push(L('dm',h,'YouTube channel','https://www.youtube.com/@'+h));
+  if(p.phone)out.push(L('wa',p.phone,'WhatsApp','https://wa.me/'+p.phone.replace(/\D/g,'')));
+  if(p.email)out.push(L('mail',p.email,'Email','mailto:'+p.email));
+  return out.length?`<div class="row">${out.join('')}</div>${p.email||p.phone?`<div class="meta">${esc([p.email,p.phone].filter(Boolean).join(' · '))}</div>`:''}`:'<span class="small mute">No contact yet. Add a handle, phone or email.</span>';
+}
+const WORK=[['Edit a video','edit it: 1 long video and 3 reel cut-downs'],['Shoot photos','shoot the course promo and lifestyle photos'],['Write a script','write the script and captions'],['Design thumbnails','design the thumbnail and carousel covers'],['Expert guest','join me as the expert guest and fact-check the claims'],['Collab video','make it with me as a collab, on both our channels']];
+function workMsg(t){
+  const c=S.creator,w=WORK.find(x=>x[0]===(S.ui.work[t.id]||defWork(t)))||WORK[0],plan=(S.content.find(x=>x.status==='planned')||{}).title||IDEAS[(clusters()[0]||{}).t]||'my next video';
+  const det=S.ui.det[t.id]||'Paid, timeline about one week.';
+  return `Hi ${first(t)}! It's ${c.name} (${c.handle}). ${t.from==='comment'?'I saw your comment on my page and checked your work.':'I came across your work and really liked it.'}\n\nI'm making "${plan}" and would love you to ${w[1]}. ${det}\n\nWould you be up for it? Send me your rates and availability and I'll share a short brief.`;
+}
+const defWork=t=>({'Video editor':'Edit a video',Photographer:'Shoot photos',Writer:'Write a script',Designer:'Design thumbnails',Expert:'Expert guest','Aspiring creator':'Collab video'}[t.role]||'Edit a video');
+function inviteTpl(e){
+  const c=S.creator;
+  return `Hi {name}! You're one of my core fans, so you're getting this before anyone else: I'd love to have you at ${e.title}.\n\nWhen: ${when(e.at)}\n${e.type==='Online'?`Join link: ${e.link}`:`Venue: ${e.venue}\nAddress: ${e.address}${e.map?`\nMap: ${e.map}`:''}`}\n${e.notes?e.notes+'\n':''}Entry: ${e.ticket}\n\nReply YES to confirm your spot. Only ${e.cap} places.\n${c.name}`;
+}
+function annText(e,p){
+  const c=S.creator,d=when(e.at),place=e.type==='Online'?'Online':(e.privateVenue?e.city+' (venue shared with invited fans)':`${e.venue}, ${e.address}`);
+  const tag='#'+(c.niche.split(' ')[0]||'creator').toLowerCase()+(e.city?' #'+e.city.toLowerCase():'');
+  const how=e.type==='Online'?(e.link?'Join: '+e.link:''):(e.privateVenue?'Comment or DM me to ask for an invite.':'');
+  if(p==='X'||p==='Threads')return `${e.title}\n${d} · ${place}\n${how}\n${tag}`.slice(0,LIMIT[p]);
+  if(p==='WhatsApp channel'||p==='Telegram'||p==='Discord')return `*${e.title}*\n• ${d}\n• ${place}\n• ${e.ticket}\n${how}`;
+  return `${e.title}\n\nWhen: ${d}\nWhere: ${place}\n${e.notes?e.notes+'\n':''}Entry: ${e.ticket} · ${e.cap} places\n\n${how}\n\n${tag}`;
+}
+function brandMsg(b){
+  const c=S.creator,t=S.ui.brt[b.id]||'reply',top=clusters().slice(0,2).map(x=>x.t.toLowerCase()).join(' and ');
+  if(t==='decline')return `Hi ${first({name:b.contact})}, thank you for thinking of me for ${b.brand}. This one isn't the right fit for my audience right now, but I'd love to stay in touch for future campaigns.\n\n${c.name}`;
+  if(t==='accept')return `Hi ${first({name:b.contact})}, happy to confirm the ${b.brand} campaign at ${b.budget}. Please send the product, the brief and the contract, and I'll share a content plan within 3 days.\n\n${c.name}`;
+  return `Hi ${first({name:b.contact})}, thanks for reaching out about ${b.brand}! I'd love to learn more.\n\nA bit about my audience: ${fmtK(totalF())} followers across ${myPlats().join(', ')}. ${c.audience}. Right now they ask me most about ${top}.\n\nMy rates: ${c.rates}.\n\nCould you share deliverables, timeline and usage rights?\n${c.name}`;
+}
+const mediaKit=()=>{const c=S.creator;return `${c.name} (${c.handle}) · ${c.niche}\nFollowers: ${Object.entries(c.followers).filter(x=>x[1]>0).map(([p,n])=>p+' '+fmtK(n)).join(', ')} (${fmtK(totalF())} total)\nTypical reach: ${c.avgViews}\nAudience: ${c.audience}\nWhat followers ask for most: ${clusters().slice(0,3).map(x=>x.t).join(', ')}\nRates: ${c.rates}\nContact: ${c.email}`};
+
+/* ---------- navigation ---------- */
+const NAV=[['overview','Overview'],['demand','Demand'],['talent','Talent'],['brands','Brands'],['events','Events'],['core-fans','Core fans'],['sources','Sources'],['profile','Profile'],['media-kit','Media kit'],['mvp-brief','MVP brief']];
+const badge=id=>{
+  if(id==='demand')return demandReqs().filter(r=>r.status==='new'&&r.at>ago(7)).length;
+  if(id==='talent')return spotted().length;
+  if(id==='brands')return S.brands.filter(b=>b.status==='new').length;
+  return 0;
+};
+const route=()=>{const h=location.hash.slice(1);return NAV.some(n=>n[0]===h)?h:'overview'};
+const page=(title,sub,right='')=>`<div class="head"><div><h1>${title}</h1>${sub?`<p>${sub}</p>`:''}</div>${right}</div>`;
+const chip=(s,label)=>`<span class="chip c-${esc(s)}">${esc(label||s[0].toUpperCase()+s.slice(1))}</span>`;
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+const op=k=>S.ui.open.includes(k)?'open':'';
+const sel=(id,attrs,opts,val)=>`<select id="${id}" ${attrs}>${opts.map(o=>{const[v,l]=Array.isArray(o)?o:[o,cap(o)];return`<option value="${esc(v)}" ${v===val?'selected':''}>${esc(l)}</option>`}).join('')}</select>`;
+const avatar=(n,big)=>`<div class="av" style="background:${avc(n)}${big?';width:56px;height:56px':''}">${esc(ini(n))}</div>`;
+function platMix(list){
+  const m={};list.forEach(r=>m[r.platform]=(m[r.platform]||0)+1);const tot=list.length||1;
+  return Object.entries(m).sort((a,b)=>b[1]-a[1]).map(([p,n])=>`<div class="prow"><span>${pchip(p)}</span><div class="meter"><i style="width:${n/tot*100}%;background:${pcol(p)}"></i></div><b>${n}</b></div>`).join('');
+}
+
+/* ---------- views ---------- */
+const V={};
+V.overview=()=>{
+  const cs=clusters(),top=cs[0],sp=spotted(),nb=S.brands.filter(b=>b.status==='new'),ev=nextEvent(),core=coreFans();
+  const cur=wscfo(),hist=[...S.history,cur],mx=Math.max(...hist,1),prev=S.history[S.history.length-1];
+  const kinds={};wk().forEach(o=>kinds[o.k]=(kinds[o.k]||0)+(o.n||1));
+  const todo=[];
+  if(top&&top.open.length&&!S.content.some(x=>x.topic===top.t&&x.status==='planned'))todo.push(['demand',`Fans keep asking about ${top.t.toLowerCase()}`,`${top.open.length} open requests, ${top.votes} likes. Turn it into your next video.`]);
+  if(sp.length)todo.push(['talent',`${sp.length} follower${sp.length===1?'':'s'} look like talent`,sp.slice(0,3).map(r=>r.fan).join(', ')+' introduced themselves in comments.']);
+  if(nb.length)todo.push(['brands',`Reply to ${nb.length} new brand request${nb.length===1?'':'s'}`,nb.map(b=>b.brand).join(', ')]);
+  if(ev){const left=myPlats().filter(p=>!ev.announced[p]).length,un=core.filter(f=>!ev.invites[f.id]).length;
+    if(left)todo.push(['events',`Announce “${ev.title}” on ${left} more platform${left===1?'':'s'}`,'Posted on '+(Object.keys(ev.announced).join(', ')||'none yet')+'.']);
+    if(un&&ev.type!=='Online')todo.push(['events',`Invite ${un} core fan${un===1?'':'s'} to the ${ev.city||''} event`,'Venue details go by DM or email.'])}
+  {const q=engaged();if(q.length)todo.push(['core-fans',`${q.length} follower${q.length===1?' qualifies':'s qualify'} for your core group`,q.slice(0,3).map(x=>x.handle).join(', ')+` scored ${cmin()}+ on likes, event and meetup requests and events attended.`])}
+  const conf=ev?Object.values(ev.invites).filter(i=>i.s==='confirmed').length:0;
+  const dlt=cur-prev;
+  return page(`${cur} creator–fan outcome${cur===1?'':'s'} this week, ${dlt>0?'up '+dlt:dlt<0?'down '+(-dlt):'level'} on last week`,`Good ${(h=>h<12?'morning':h<17?'afternoon':'evening')(new Date().getHours())}, ${esc(S.creator.name.split(' ')[0])}. ${demandReqs().filter(r=>r.at>ago(7)).length} new follower requests this week across ${new Set(demandReqs().map(r=>r.platform)).size} platforms. Top ask: <b>${esc(top?top.t.toLowerCase():'none yet')}</b>.`,`<a class="btn" href="#sources">Import comments</a>`)+
+  `<div class="grid g21">
+    <div class="board"><div class="row between"><h2>North Star: weekly creator–fan outcomes</h2><span class="sub">Last 8 weeks</span></div>
+      <p class="sub">${Object.entries(kinds).map(([k,v])=>`${esc(k)} <b>${v}</b>`).join(' · ')||'No outcomes yet this week.'}</p>
+      <div class="fig" id="ns" role="img" aria-label="Weekly outcomes: ${hist.join(', ')}"></div>
+    </div>
+    <div class="notes"><h2>Needs you</h2><div class="todo">${todo.length?todo.map(t=>`<a href="#${t[0]}"><span class="dot"></span><span><b>${esc(t[1])}</b><span class="meta" style="display:block">${esc(t[2])}</span></span></a>`).join(''):'<div class="empty">All caught up.</div>'}</div></div>
+  </div>
+  <div class="kpis" style="margin-top:22px">
+    <a class="kpi" href="#demand"><div class="l">Open follower requests</div><div class="fig-n">${demandReqs().filter(r=>r.status!=='addressed').length}</div><div class="s">${cs.length} themes</div></a>
+    <a class="kpi" href="#talent"><div class="l">Talent among followers</div><div class="fig-n">${S.talent.length}</div><div class="s">${sp.length} newly spotted</div></a>
+    <a class="kpi" href="#brands"><div class="l">Brand requests</div><div class="fig-n">${S.brands.filter(b=>!['declined','delivered'].includes(b.status)).length}</div><div class="s">${nb.length} new</div></a>
+    <a class="kpi" href="#events"><div class="l">Next event</div><div class="fig-n">${ev?rel(ev.at):'–'}</div><div class="s">${ev?`${conf} confirmed · ${Object.keys(ev.announced).length}/${myPlats().length} platforms`:'none planned'}</div></a>
+    <a class="kpi" href="#core-fans"><div class="l">Core fan group</div><div class="fig-n">${core.length}</div><div class="s">${engaged().length} more qualify</div></a>
+    <a class="kpi" href="#profile"><div class="l">Followers</div><div class="fig-n">${fmtK(totalF())}</div><div class="s">${myPlats().length} platforms</div></a>
+  </div>
+  <div class="grid g2" style="margin-top:16px">
+    <div class="card"><div class="row between"><h2>What followers want</h2><a class="small" href="#demand">All themes</a></div>${cs.slice(0,4).map((c,i)=>`<div class="trow"><div class="row between small" style="margin-bottom:4px"><span><b>${i+1}.</b> ${esc(c.t)}</span><b>${c.open.length} open · ${c.votes} likes</b></div><div class="meter"><i style="width:${c.score/Math.max(1,cs[0].score)*100}%"></i></div></div>`).join('')}</div>
+    <div class="card"><div class="row between"><h2>Where requests come from</h2><a class="small" href="#sources">Import more</a></div>${platMix(demandReqs())}</div>
+  </div>`;
+};
+
+V.demand=()=>{
+  const cs=clusters(),newWk=demandReqs().filter(r=>r.at>ago(7)).length,pl=S.ui.plat;
+  const rising=cs.filter(c=>c.recent>c.prior&&c.recent>1).map(c=>c.t);
+  const plats=[...new Set(demandReqs().map(r=>r.platform))];
+  const summary=`Follower demand, last 7 days: ${newWk} new requests across ${cs.length} themes. Top: ${cs.slice(0,3).map(c=>`${c.t} (${c.open.length} open, ${c.votes} likes)`).join('; ')}. Rising: ${rising.join(', ')||'none'}. Sources: ${plats.map(p=>p+' '+demandReqs().filter(r=>r.platform===p).length).join(', ')}.`;
+  const names=[...TOPICS.map(t=>t[0]),'Unsorted'];
+  const show=c=>!pl||c.reqs.some(r=>r.platform===pl);
+  return page('Follower demand','What your followers ask for on every platform, grouped into themes and ranked. Open a theme to see the exact comments behind it.')+
+  `<div class="grid g21"><div class="card"><div class="row between"><h2>Ranked themes</h2><div class="row"><span class="sample">Score = open requests × 10 + likes</span>${sel('dplat','aria-label="Filter by platform" class="mini"',[['','All platforms'],...plats.map(p=>[p,p])],pl)}</div></div>
+    ${cs.filter(show).map((c,i)=>`<div class="theme"><div><div class="row"><span class="rank">${i+1}</span><h3>${esc(c.t)}</h3>${c.recent>c.prior&&c.recent>1?chip('new','Rising'):''}</div>
+      <div class="meta">${c.open.length} open · ${c.votes} likes · ${c.recent} this week vs ${c.prior} last week${c.addressed?` · ${c.addressed} addressed`:''}</div>
+      <div class="tags" style="margin-top:6px">${Object.entries(c.reqs.reduce((m,r)=>(m[r.platform]=(m[r.platform]||0)+1,m),{})).sort((a,b)=>b[1]-a[1]).map(([p,n])=>pchip(p,' '+n)).join('')}</div>
+      <details class="act" data-k="th-${esc(c.t)}" ${op('th-'+c.t)}><summary>See ${c.reqs.length} comment${c.reqs.length===1?'':'s'}</summary><ul class="src">${c.reqs.filter(r=>!pl||r.platform===pl).map(r=>`<li><div class="row between"><span>“${esc(r.text)}” <span class="mute">${esc(r.fan)} · ${esc(r.platform)} · ${r.votes} likes</span> ${r.status!=='new'?chip(r.status):''}</span>${sel('rt-'+r.id,`data-change="retag" data-id="${r.id}" aria-label="Move to theme" class="mini" style="font-size:13px"`,names.map(t=>[t,t]),topicOf(r))}</div></li>`).join('')}</ul></details>
+      ${c.open.length&&c.t!=='Unsorted'?`<div class="idea"><div class="small mute">Content idea from ${c.open.length} request${c.open.length===1?'':'s'}</div><b>${esc(IDEAS[c.t]||'Answer your top questions on '+c.t)}</b><div class="row" style="margin-top:8px"><button class="p" data-act="adopt" data-id="${esc(c.t)}">Add to content plan</button></div></div>`:''}
+    </div><div class="fig-n" style="text-align:right">${c.score}</div></div>`).join('')||'<div class="empty">No requests from this platform.</div>'}
+  </div>
+  <div class="grid" style="align-content:start">
+    <div class="card"><h2>Content plan</h2>${S.content.slice().sort((a,b)=>(a.status==='planned'?-1:1)-(b.status==='planned'?-1:1)||b.at-a.at).slice(0,8).map(x=>`<div class="item"><div class="row between"><b>${esc(x.title)}</b>${chip(x.status)}</div><div class="meta">${esc(x.topic)}${x.link?' · '+esc(x.link):''}${x.views?' · '+x.views.toLocaleString('en-IN')+' views':''}</div>
+      ${x.status==='planned'?`<details class="act" data-k="pub-${x.id}" ${op('pub-'+x.id)}><summary>Log as published</summary><form data-form="publish" class="row" style="margin-top:8px"><input type="hidden" name="id" value="${x.id}"><input name="link" id="pub-link-${x.id}" placeholder="Post link" required style="flex:2 1 160px;width:auto"><input name="views" id="pub-views-${x.id}" type="number" min="0" placeholder="Views" style="flex:1 1 90px;width:auto"><button class="p">Save</button></form></details>`:''}</div>`).join('')}
+      <p class="small mute" style="margin-top:8px">Publishing a planned piece marks the requests behind it as addressed.</p></div>
+    <div class="card"><h2>Weekly summary</h2><p>${esc(summary)}</p><button style="margin-top:12px" data-act="copy" data-text="${esc(summary)}">Copy summary</button></div>
+    <div class="card"><h2>Add a request by hand</h2><form data-form="addreq" class="stackf"><textarea name="text" id="ar-text" required placeholder="What did a follower ask for?"></textarea><div class="grid g2" style="gap:8px"><input name="fan" id="ar-fan" placeholder="@handle"><select name="platform" id="ar-plat">${SOCIAL.concat('Email','Other').map(p=>`<option>${esc(p)}</option>`).join('')}</select></div><button class="p">Add</button></form></div>
+  </div></div>`;
+};
+
+V.talent=()=>{
+  const sp=spotted(),q=S.ui.q.toLowerCase(),rf=S.ui.role;
+  const roles=[...new Set(S.talent.map(t=>t.role))];
+  const list=S.talent.filter(t=>(!rf||t.role===rf)&&(!q||[t.name,t.handle,t.role,t.city,...t.skills].join(' ').toLowerCase().includes(q)));
+  return page('Talent among your followers','Editors, photographers, writers, experts and aspiring creators who already follow you. Message them for work and track who says yes.')+
+  `<div class="card"><div class="row between"><h2>Spotted in comments · ${sp.length}</h2><span class="sample">Followers who introduced their skills</span></div>
+    ${sp.length?`<div class="grid g3" style="margin-top:4px">${sp.map(r=>`<div class="card tcard"><div class="row">${avatar(r.fan)}<div><b>${esc(r.fan)}</b><div class="small mute">${esc(roleOf(r.text))} · ${esc(r.platform)} · ${rel(r.at)}</div></div></div><div class="quote">“${esc(r.text)}”</div><div class="row"><button class="p" data-act="addtalent" data-id="${r.id}">Add to talent</button><button class="q" data-act="dismiss" data-id="${r.id}">Not now</button></div></div>`).join('')}</div>`:'<div class="empty">No new talent spotted. Import more comments to find some.</div>'}
+  </div>
+  <div class="card" style="margin-top:16px"><div class="row between"><h2>Your talent · ${S.talent.length}</h2><div class="row"><input id="tq" placeholder="Search name, skill or city" value="${esc(S.ui.q)}" style="width:220px" aria-label="Search talent">${sel('trole','aria-label="Filter by role" style="width:auto"',[['','All roles'],...roles.map(r=>[r,r])],rf)}</div></div>
+  <div class="grid g3" style="margin-top:14px">${list.map(t=>{const mid='wm-'+t.id,w=S.ui.work[t.id]||defWork(t);return`<div class="card tcard"><div class="row">${avatar(t.name)}<div><b>${esc(t.name)}</b><div class="small mute">${esc(t.handle)} · ${esc(t.platform)}${t.city?' · '+esc(t.city):''}</div></div></div>
+    <div class="tags"><span class="chip">${esc(t.role)}</span>${t.aspiring?chip('planned','Aspiring'):''}${t.from==='comment'?'<span class="chip">Found in comments</span>':''}</div>
+    ${t.skills.length?`<div class="small">${esc(t.skills.join(' · '))}</div>`:''}${t.url?`<div class="small mute">${esc(t.url)}</div>`:''}
+    <details class="act" data-k="msg-${t.id}" ${op('msg-'+t.id)}><summary>Message for work</summary><div class="stackf" style="display:grid;gap:8px;margin-top:8px">
+      <label class="f">Work${sel('wk-'+t.id,`data-change="work" data-id="${t.id}"`,WORK.map(x=>[x[0],x[0]]),w)}</label>
+      <label class="f">Pay and timeline<input id="det-${t.id}" data-det="${t.id}" value="${esc(S.ui.det[t.id]||'Paid, timeline about one week.')}"></label>
+      <label class="f">Message<textarea class="msg" id="${mid}">${esc(S.ui.draft[t.id]!==undefined?S.ui.draft[t.id]:workMsg(t))}</textarea></label>
+      ${(()=>{const v=viaOf(t),fld=v==='WhatsApp'?['phone',t.phone,'Their WhatsApp number','+91 …','tel']:v==='Email'?['email',t.email,'Their email','name@example.com','email']:['handle',handleOn(t,v),'Their '+v+' handle','@name','text'],btn=sendVia(t,v,mid,'Work with '+S.creator.name);
+        return`<div class="grid g2" style="gap:10px;align-items:end"><label class="f">Send via${sel('via-'+t.id,`data-change="via" data-id="${t.id}"`,VIA.map(x=>[x[0],x[0]]),v)}</label><label class="f">${esc(fld[2])}<input id="to-${t.id}" type="${fld[4]}" value="${esc(fld[1]||'')}" placeholder="${fld[3]}" data-change="tcontact" data-id="${t.id}" data-f="${fld[0]}" data-v="${esc(v)}"></label></div>
+        <div class="row">${btn||`<span class="small mute">Add ${esc(fld[2].toLowerCase())} above to get the ${esc(v)} button.</span>`}<button data-act="messaged" data-id="${t.id}">I sent it: track this</button></div><p class="small mute">${esc(VIAHOW[v]||'')}</p>`})()}</div></details>
+    <details class="act" data-k="ed-${t.id}" ${op('ed-'+t.id)}><summary>Edit contact</summary><form data-form="talent" class="stackf" style="margin-top:8px"><input type="hidden" name="id" value="${t.id}">${contactFields(t,'t'+t.id)}<label class="f">Role<input name="role" id="tr-${t.id}" value="${esc(t.role)}"></label><label class="f">Skills<input name="skills" id="ts-${t.id}" value="${esc(t.skills.join(', '))}"></label><label class="chk"><input type="checkbox" name="aspiring" id="ta-${t.id}" ${t.aspiring?'checked':''}>Aspiring creator</label><button>Save</button></form></details>
+  </div>`}).join('')||'<div class="empty" style="grid-column:1/-1">No one matches.</div>'}</div></div>
+  <div class="card" style="margin-top:16px"><h2>Work you've offered</h2><div class="scroll"><table class="stack"><thead><tr><th>Talent</th><th>Work</th><th>Sent via</th><th>Status</th><th class="num">When</th></tr></thead><tbody>${S.work.slice().reverse().map(w=>{const t=S.talent.find(x=>x.id===w.tid)||{name:'Removed'};return`<tr><td data-l="Talent">${esc(t.name)}</td><td data-l="Work">${esc(w.work)}</td><td data-l="Sent via">${esc(w.ch)}</td><td data-l="Status">${sel('ws-'+w.id,`data-change="wstatus" data-id="${w.id}" class="mini" aria-label="Status"`,['messaged','replied','agreed','declined','done'],w.status)}</td><td class="num" data-l="When">${rel(w.at)}</td></tr>`}).join('')||'<tr><td colspan="5" class="mute">Nothing sent yet.</td></tr>'}</tbody></table></div></div>
+  <div class="card" style="margin-top:16px"><h2>Add talent by hand</h2><form data-form="newtalent" class="grid g3" style="gap:10px;align-items:end"><label class="f">Name<input name="name" id="nt-name" required></label>${contactFields({},'nt')}<label class="f">Role<input name="role" id="nt-role" placeholder="Video editor" required></label><button class="p">Add</button></form></div>`;
+};
+function contactFields(p,k){return `<label class="f">Handle<input name="handle" id="${k}-h" value="${esc(p.handle||'')}" placeholder="@name"></label><label class="f">Platform<select name="platform" id="${k}-p">${SOCIAL.map(x=>`<option ${x===(p.platform||'Instagram')?'selected':''}>${esc(x)}</option>`).join('')}</select></label><label class="f">Email<input name="email" id="${k}-e" type="email" value="${esc(p.email||'')}"></label><label class="f">WhatsApp number<input name="phone" id="${k}-ph" value="${esc(p.phone||'')}" placeholder="+91 …"></label>`}
+
+V.brands=()=>{
+  const f=S.ui.bfilter,openS=['new','replied','negotiating','accepted'];
+  const list=S.brands.filter(b=>f==='all'||(f==='open'?openS.includes(b.status):b.status===f)).sort((a,b)=>b.at-a.at);
+  const cs=clusters();
+  return page('Brand requests','Every brand enquiry from email and DMs in one list. See how each one fits what your followers ask for, reply from a template, and track it to delivery.')+
+  `<div class="grid g21"><div class="card"><div class="tabs" role="group" aria-label="Filter">${[['open','Open'],['new','New'],['negotiating','Negotiating'],['accepted','Accepted'],['delivered','Delivered'],['declined','Declined'],['all','All']].map(([v,l])=>`<button data-act="bfilter" data-id="${v}" class="${f===v?'on':''}" aria-pressed="${f===v}">${l}</button>`).join('')}</div>
+    <div class="list">${list.map(b=>{const tp=topicOf({text:b.ask}),cl=cs.find(c=>c.t===tp),mid='bm-'+b.id;return`<div class="item"><div class="row between"><div><b style="font-size:17px">${esc(b.brand)}</b><div class="meta">${esc(b.contact)} · via ${esc(b.via)} · ${rel(b.at)}</div></div>${sel('bs-'+b.id,`data-change="bstatus" data-id="${b.id}" class="mini" aria-label="Status"`,['new','replied','negotiating','accepted','delivered','declined'],b.status)}</div>
+      <p style="margin-top:8px">${esc(b.ask)}</p><div class="meta"><b>${esc(b.budget)}</b> · due ${new Date(b.due).toLocaleDateString('en-IN',{day:'numeric',month:'short'})}</div>
+      <div class="meta">${cl&&tp!=='Unsorted'?`${chip('ok','Fits demand')} ${esc(tp)}: ${cl.open.length} open follower requests`:'<span class="chip">No matching follower demand</span>'}</div>
+      <details class="act" data-k="br-${b.id}" ${op('br-'+b.id)}><summary>Reply</summary><div style="display:grid;gap:8px;margin-top:8px">${sel('brt-'+b.id,`data-change="brt" data-id="${b.id}" aria-label="Reply type"`,[['reply','Ask for details + share media kit'],['accept','Accept'],['decline','Decline politely']],S.ui.brt[b.id]||'reply')}<textarea class="msg" id="${mid}">${esc(brandMsg(b))}</textarea>${sendLinks({name:b.contact,handle:b.handle,platform:b.via,email:b.email},mid,'Re: '+b.brand)}</div></details></div>`}).join('')||'<div class="empty">Nothing here.</div>'}</div></div>
+  <div class="grid" style="align-content:start">
+    <div class="card"><h2>Log a brand request</h2><form data-form="brand" class="stackf">
+      <label class="f">Brand<input name="brand" id="b-brand" required></label>
+      <label class="f">Contact person<input name="contact" id="b-contact"></label>
+      <div class="grid g2" style="gap:10px"><label class="f">Came via<select name="via" id="b-via">${['Email',...SOCIAL].map(p=>`<option>${esc(p)}</option>`).join('')}</select></label><label class="f">Email or @handle<input name="reach" id="b-reach"></label></div>
+      <label class="f">What they want<textarea name="ask" id="b-ask" required placeholder="Paste their message or summarise it"></textarea></label>
+      <div class="grid g2" style="gap:10px"><label class="f">Budget<input name="budget" id="b-budget" placeholder="₹10,000–20,000"></label><label class="f">Deadline<input name="due" id="b-due" type="date"></label></div>
+      <button class="p">Add request</button></form></div>
+    <div class="card"><h2>Media kit</h2><p class="post">${esc(mediaKit())}</p><div class="row" style="margin-top:10px"><button data-act="copy" data-text="${esc(mediaKit())}">Copy media kit</button><a class="btn" href="#media-kit">Designed media kit</a></div></div>
+  </div></div>`;
+};
+
+V.events=()=>{
+  const ev=S.events.slice().sort((a,b)=>(a.at<now())-(b.at<now())||a.at-b.at),core=coreFans(),plats=myPlats();
+  return page('Events','Plan an event, announce it on every platform you post on, and invite your core fans with the venue details by DM or email.')+
+  `<div class="grid g21"><div class="grid" style="align-content:start">${ev.map(e=>{const past=e.at<now(),inv=e.invites,st=s=>Object.values(inv).filter(i=>i.s===s).length,posted=plats.filter(p=>e.announced[p]).length,mid='inv-'+e.id;
+    const selIds=S.ui.sel[e.id]||core.filter(f=>!inv[f.id]).map(f=>f.id),emails=core.filter(f=>selIds.includes(f.id)&&f.email).map(f=>f.email);
+    return`<div class="card"><div class="row between"><h2>${esc(e.title)}</h2><span class="chip ${past?'':'c-new'}">${past?'Past':esc(e.type)}</span></div>
+    <div class="meta" style="font-size:14px">${when(e.at)} · ${e.type==='Online'?esc(e.link):esc(e.venue+', '+e.city)} · ${esc(e.ticket)} · ${e.cap} places</div>
+    <div class="row" style="margin-top:10px">${chip(posted===plats.length?'ok':'new',`Announced ${posted}/${plats.length}`)}${chip('invited',`${Object.keys(inv).length} invited`)}${chip('confirmed',`${st('confirmed')} confirmed`)}${past?chip('attended',`${st('attended')} attended`):''}${e.privateVenue?'<span class="chip">Venue private</span>':''}</div>
+    ${past?'':`<details class="act" data-k="ann-${e.id}" ${op('ann-'+e.id)}><summary>Announce on social media</summary>
+      <p class="note" style="margin:8px 0">Each post is written for its platform. X, Threads, WhatsApp and Telegram open with the text filled in. For the others the text is copied and the platform opens, ready to paste. Then tick Posted.</p>
+      ${plats.map((p,i)=>{const t=annText(e,p),id=`an-${e.id}-${i}`,href=INTENT[p]?INTENT[p](t):HOME[p]||'#';return`<div class="prow2"><div>${pchip(p)}</div><div><textarea class="post" id="${id}" aria-label="${esc(p)} post">${esc(t)}</textarea><div class="row between" style="margin-top:6px"><div class="row"><a class="btn ${e.announced[p]?'':'p'}" target="_blank" rel="noopener" href="${esc(href)}" data-send="${INTENT[p]?'intent':'open'}" data-p="${esc(p)}" data-from="${id}">${INTENT[p]?'Open '+esc(p)+' with post':'Copy and open '+esc(p)}</a>${LIMIT[p]?`<span class="small mute">${t.length}/${LIMIT[p]}</span>`:''}</div><label class="chk"><input type="checkbox" class="cb" data-change="posted" data-id="${e.id}" data-p="${esc(p)}" ${e.announced[p]?'checked':''}>Posted${e.announced[p]?' '+rel(e.announced[p]):''}</label></div></div></div>`}).join('')}
+    </details>`}
+    <details class="act" data-k="cf-${e.id}" ${op('cf-'+e.id)}><summary>${past?'Attendance':'Invite core fans'} (${core.length})</summary>
+      ${past?'':`<label class="f" style="margin-top:8px">Invitation with venue details ({name} is filled in for each fan)<textarea class="msg" id="${mid}">${esc(inviteTpl(e))}</textarea></label>
+      <div class="row" style="margin-top:8px"><button data-act="markinv" data-id="${e.id}" ${selIds.length?'':'disabled'}>Mark ${selIds.length} selected as invited</button>${emails.length?`<a class="btn" target="_blank" rel="noopener" href="mailto:?bcc=${esc(emails.join(','))}" data-send="mailbcc" data-to="${esc(emails.join(','))}" data-from="${mid}" data-name="there" data-subj="${esc('Invitation: '+e.title)}">Email ${emails.length} selected (BCC)</a><button class="q" data-act="copy" data-text="${esc(emails.join(', '))}">Copy emails</button>`:''}</div>`}
+      <div class="list" style="margin-top:10px">${core.map(f=>{const iv=inv[f.id];return`<div class="item"><div class="row between"><label class="chk" style="color:var(--ink);font-size:15px">${past?'':`<input type="checkbox" class="cb" data-change="sel" data-id="${e.id}" data-f="${f.id}" ${selIds.includes(f.id)?'checked':''}>`}<span><b>${esc(f.name)}</b> <span class="mute">${esc(f.handle)} · ${esc(f.platform)}${f.city?' · '+esc(f.city):''}</span></span></label>
+        ${sel('iv-'+e.id+f.id,`data-change="invite" data-id="${e.id}" data-f="${f.id}" class="mini" aria-label="Invite status"`,[['','Not invited'],'invited','confirmed','declined','attended'],iv?iv.s:'')}</div>
+        ${past?'':`<div style="margin-top:6px">${sendLinks(f,mid,'Invitation: '+e.title)}</div>`}</div>`}).join('')||'<div class="empty">No core fans yet. Build your group on the Core fans tab.</div>'}</div>
+    </details></div>`}).join('')}</div>
+  <div class="card" style="align-self:start"><h2>New event</h2><form data-form="event" class="stackf">
+    <label class="f">Title<input name="title" id="ev-title" required placeholder="e.g. Exam stress live"></label>
+    <label class="f">Format<select name="type" id="ev-type"><option>In person</option><option>Online</option></select></label>
+    <div class="grid g2" style="gap:10px"><label class="f">Date<input name="date" id="ev-date" type="date" required></label><label class="f">Time<input name="time" id="ev-time" type="time" value="17:00" required></label></div>
+    <label class="f">City<input name="city" id="ev-city" value="${esc(S.creator.city)}"></label>
+    <label class="f">Venue name<input name="venue" id="ev-venue" placeholder="Café, studio, park…"></label>
+    <label class="f">Full address<input name="address" id="ev-addr"></label>
+    <label class="f">Map link<input name="map" id="ev-map" placeholder="Optional"></label>
+    <label class="f">Online link<input name="link" id="ev-link" placeholder="For online events"></label>
+    <label class="f">Notes for guests<textarea name="notes" id="ev-notes" placeholder="What to bring, dress code, entry"></textarea></label>
+    <div class="grid g2" style="gap:10px"><label class="f">Places<input name="cap" id="ev-cap" type="number" min="1" value="25" required></label><label class="f">Entry<input name="ticket" id="ev-ticket" value="Free for invited fans"></label></div>
+    <label class="chk"><input type="checkbox" name="privateVenue" id="ev-priv" checked>Share the venue only with invited fans. Public posts show the city.</label>
+    <button class="p">Create event</button></form></div></div>`;
+};
+
+function cityCard(){
+  const fc=S.creator.cities||{},core=coreFans(),fans={};let unknown=0;
+  core.forEach(f=>{const c=(f.city||'').trim();if(!c){unknown++;return}const k=Object.keys(fc).find(n=>n.toLowerCase()===c.toLowerCase())||c;fans[k]=(fans[k]||0)+1});
+  const names=[...new Set([...Object.keys(fc),...Object.keys(fans)])].sort((a,b)=>(fc[b]||0)-(fc[a]||0)||(fans[b]||0)-(fans[a]||0));
+  const totF=Object.values(fc).reduce((a,b)=>a+b,0)||1,mxF=Math.max(1,...Object.values(fc)),mxC=Math.max(1,...Object.values(fans)),totC=core.length-unknown;
+  const topF=names[0],topC=Object.keys(fans).sort((a,b)=>fans[b]-fans[a])[0];
+  const title=!Object.keys(fc).length?(topC?`${fans[topC]} of your ${core.length} core fans live in ${esc(topC)}. Add follower cities to compare`:'Add your follower cities'):topF?`${esc(topF)} has ${Math.round((fc[topF]||0)/totF*100)}% of your followers${topC?` and ${fans[topC]} of your ${core.length} core fans${topC!==topF?' live in '+esc(topC):''}`:''}`:'Add your follower cities';
+  const dens=n=>fc[n]?(fans[n]||0)/fc[n]*10000:0;
+  return`<div class="card" style="margin-top:16px"><div class="row between" style="margin-bottom:4px"><h2>${title}</h2><span class="legend small"><span><i style="background:var(--grn)"></i>Followers</span><span><i style="background:var(--hl)"></i>Core fans</span></span></div>
+    <p class="small mute" style="margin-bottom:14px">Where your audience lives, city by city. Follower numbers come from your platforms' audience insights (top cities); core fans from the city on each fan. Fans per 10k followers shows where your community is densest, the best place for the next meetup.</p>
+    <div class="cityg"><span class="small mute">City</span><span class="small mute">Followers</span><span class="small mute">Core fans</span>${names.map(n=>`<div><b>${esc(n)}</b><div class="meta">${!fc[n]?'No follower data':fans[n]?dens(n).toFixed(1)+' core fans per 10k':'No core fans yet'}</div></div><div class="cb"><i style="width:${(fc[n]||0)/mxF*100}%;background:var(--grn)"></i><span>${fc[n]?fmtK(fc[n]):'–'}</span></div><div class="cb">${fans[n]?`<i style="width:${fans[n]/mxC*100}%;background:var(--hl)"></i><span>${fans[n]}</span>`:'<span class="mute">–</span>'}</div>`).join('')||'<div class="empty" style="grid-column:1/-1">No cities yet.</div>'}</div>
+    ${unknown?`<p class="small mute" style="margin-top:10px">${unknown} core fan${unknown===1?' has':'s have'} no city yet. Add it when you edit the fan.</p>`:''}
+    <details class="act" data-k="cities" ${op('cities')}><summary>Edit follower cities</summary><form data-form="cities" class="stackf" style="margin-top:8px"><label class="f">One city per line, then its follower count<textarea name="cities" id="cities-txt" rows="6">${esc(Object.entries(fc).map(([c,v])=>c+': '+v).join('\n'))}</textarea></label><button class="p">Save cities</button></form></details></div>`;
+}
+V['core-fans']=()=>{
+  const core=coreFans(),all=fanScores(),mn=cmin(),sug=all.filter(x=>!x.core&&!x.talent&&x.score>=mn),top=Math.max(1,...all.map(x=>x.score));
+  const nm=x=>x.fan?x.fan.name:x.handle;
+  const status=x=>x.core?(x.score>=mn?chip('ok','Core'):chip('planned','Core · quiet')):x.talent?chip('declined','Talent'):x.score>=mn?chip('new','Suggested'):'<span class="mute small">Below line</span>';
+  const btn=x=>x.core?`<button class="q" data-act="uncore" data-id="${x.fan.id}">Remove</button>`:`<button data-act="addcore" data-id="${esc(x.handle)}" data-p="${esc(x.platform)}">Add</button>`;
+  const quiet=all.filter(x=>x.core&&x.score<mn).length;
+  return page('Core fan group',`Your core group is picked by engagement, not guesswork. Every follower gets a score from comment likes, event and meetup requests in comments and events attended. DMs and time spent aren't counted because platforms don't share them per person. Anyone scoring ${mn} or more is suggested.`,sug.length?`<button class="p" data-act="addsugg">Add all ${sug.length} suggested</button>`:'')+
+  `<div class="card"><div class="row between" style="margin-bottom:6px"><h2>Engagement ranking</h2><label class="row small mute" for="cmin">Core group line: score${sel('cmin','data-change="cmin" class="mini"',[20,30,40,60,80].map(v=>[String(v),v+'+']),String(mn))}</label></div>
+    <p class="small mute" style="margin-bottom:12px">Score = ${WEIGHTS.map(([,l,w])=>`${l.toLowerCase()} ×${w}`).join(' + ')}. ${sug.length} suggested · ${core.length} in group${quiet?` · ${quiet} quiet core fan${quiet===1?'':'s'} below the line`:''}.</p>
+    <div class="scroll"><table class="stack"><thead><tr><th>#</th><th>Follower</th><th class="num">Likes</th><th class="num">Event asks</th><th class="num">Meetup asks</th><th class="num">Attended</th><th>Score</th><th>Status</th><th></th></tr></thead><tbody>${all.slice(0,S.ui.call?all.length:12).map((x,i)=>`<tr><td data-l="Rank" class="num">${i+1}</td><td data-l="Follower"><b>${esc(nm(x))}</b><div class="meta">${esc(x.handle)} · ${esc(x.platform)}</div></td><td class="num" data-l="Likes">${x.likes}</td><td class="num" data-l="Event asks">${x.event}</td><td class="num" data-l="Meetup asks">${x.meetup}</td><td class="num" data-l="Attended">${x.att}</td><td data-l="Score"><div class="score"><b>${x.score}</b><div class="meter"><i style="width:${x.score/top*100}%;${x.score>=mn?'':'background:color-mix(in srgb,var(--ink) 25%,transparent)'}"></i></div></div></td><td data-l="Status">${status(x)}</td><td data-l="">${btn(x)}</td></tr>`).join('')||'<tr><td colspan="9"><div class="empty">No engagement yet. Import comments from Sources.</div></td></tr>'}</tbody></table></div>${all.length>12?`<button class="q" style="margin-top:8px" data-act="call">${S.ui.call?'Show top 12':'Show all '+all.length}</button>`:''}</div>
+  ${cityCard()}
+  <div class="card" style="margin-top:16px"><h2>Core group · ${core.length}</h2><div class="scroll"><table class="stack"><thead><tr><th>Fan</th><th>Contact</th><th class="num">Score</th></tr></thead><tbody>${core.map(f=>{const x=all.find(y=>y.fan===f);return`<tr><td data-l="Fan"><b>${esc(f.name)}</b><div class="meta">${esc(f.handle)} · ${esc(f.platform)}${f.city?' · '+esc(f.city):''}</div></td><td data-l="Contact">${esc([f.email,f.phone].filter(Boolean).join(' · '))||'<span class="mute">DM only</span>'}</td><td class="num" data-l="Score">${x?x.score:0}</td></tr>`}).join('')}</tbody></table></div>
+    <details class="act" data-k="addfan" ${op('addfan')}><summary>Add a fan by hand</summary><form data-form="fan" class="grid g2" style="gap:10px;margin-top:8px;align-items:end"><label class="f">Name<input name="name" id="nf-name" required></label>${contactFields({},'nf')}<label class="f">City<input name="city" id="nf-city"></label><button class="p">Add to core group</button></form></details></div>`;
+};
+
+
+V.sources=()=>{
+  const posts=S.ui.ik==='posts';let imp='';
+  if(IMP){
+    const P=impPlan(),opts=['',...IMP.cols];
+    imp=`<div class="row between"><h2>Check the import</h2><span class="sample">${esc(IMP.name)} · ${IMP.rows.length} rows</span></div>
+    <p class="small mute" style="margin:4px 0 12px">We matched the columns below. Change any that look wrong.</p>
+    <div class="grid mapg">${FIELDS[S.ui.ik].map(([f,l])=>`<label class="f">${l}<select id="map-${f}" data-change="map" data-f="${f}">${opts.map(c=>`<option value="${esc(c)}" ${c===IMP.map[f]?'selected':''}>${c?esc(c):'(none)'}</option>`).join('')}</select></label>`).join('')}</div>
+    <div class="scroll" style="margin-top:14px"><table class="stack"><thead><tr><th>${posts?'Post':'Comment'}</th><th>${posts?'Views':'Author'}</th><th class="num">Likes</th><th>Result</th></tr></thead><tbody>${P.rows.slice(0,8).map(x=>`<tr><td data-l="${posts?'Post':'Comment'}">${esc((posts?x.title||x.link:x.text).slice(0,120))||'<span class="mute">empty</span>'}</td><td data-l="${posts?'Views':'Author'}">${posts?x.views.toLocaleString('en-IN'):esc(x.author)||'–'}</td><td class="num" data-l="Likes">${x.likes}</td><td data-l="Result">${x.flag==='Talent'?chip('planned','Talent'):x.flag?`<span class="chip">${x.flag}</span>`:chip('ok','Request')}</td></tr>`).join('')}</tbody></table></div>
+    ${P.rows.length>8?`<p class="small mute">Showing 8 of ${P.rows.length} rows.</p>`:''}
+    ${posts?'':`<label class="chk" style="margin-top:12px"><input type="checkbox" id="imp-asks" data-change="asks" ${S.ui.asks?'checked':''}>Only keep requests and talent introductions. Praise like “love this” is skipped.</label>`}
+    <p style="margin-top:12px"><b>${P.keep.length} will be imported</b> <span class="mute">from ${esc(S.ui.ip)}${posts?'':` · ${P.tal} talent intro${P.tal===1?'':'s'}`} · ${P.dup} duplicate${P.dup===1?'':'s'}${posts?'':` · ${P.skip} skipped`}</span></p>
+    <div class="row" style="margin-top:10px"><button class="p" data-act="doimport" ${P.keep.length?'':'disabled'}>Import ${P.keep.length}</button><button data-act="cancelimp">Cancel</button></div>`;
+  }
+  return page('Sources','Bring comments and post results from every platform into one place. Import a file or paste text; live connections come platform by platform.')+
+  `<div class="grid g21"><div class="card">
+    <div class="grid g2" style="gap:10px"><label class="f">What are you bringing in?${sel('imp-kind','data-change="ik"',[['comments','Follower comments'],['posts','Post results']],S.ui.ik)}</label>
+    <label class="f">From which platform?${sel('imp-plat','data-change="ip"',SOCIAL.concat('Other').map(p=>[p,p]),S.ui.ip)}</label></div>
+    ${IMP?`<div style="margin-top:18px">${imp}</div>`:`
+    <label class="drop" id="drop" for="imp-file" style="margin-top:14px"><b>Drop a CSV, JSON or text file here</b><span class="small mute">or choose one, up to 5 MB</span><input type="file" id="imp-file" accept=".csv,.tsv,.json,.txt,text/csv,application/json,text/plain"></label>
+    <label class="f" style="margin-top:14px">Or paste comments<textarea id="imp-paste" placeholder="One comment per line. “name: comment” keeps the author."></textarea></label>
+    <div class="row" style="margin-top:8px"><button class="p" data-act="readpaste">Read pasted text</button></div>
+    <div style="margin-top:16px"><div class="small mute" style="margin-bottom:6px">No file handy? Try a sample:</div><div class="row"><button data-act="sample" data-id="yt">YouTube comments (CSV)</button><button data-act="sample" data-id="ig">Instagram comments (JSON)</button><button data-act="sample" data-id="posts">Post results (CSV)</button><button class="q" data-act="copy" data-text="${esc(TEMPLATE)}">Copy CSV template</button></div></div>`}
+  </div>
+  <div class="grid" style="align-content:start">
+    <div class="card"><h2>Where files come from</h2><ul class="small" style="margin:0;padding-left:18px;display:grid;gap:6px">
+      <li><b>Comments:</b> a comment-export tool's CSV or JSON, API exports (YouTube and Instagram field names are recognised), or copied and pasted.</li>
+      <li><b>Post results:</b> analytics exports such as YouTube Studio or Meta Business Suite CSVs.</li>
+      <li>Everything you import stays private to you.</li></ul></div>
+    <div class="card"><h2>Import history</h2>${(S.imports||[]).length?S.imports.map(h=>`<div class="item"><div class="row between"><b>${esc(h.name)}</b>${pchip(h.platform)}</div><div class="meta">${h.added} of ${h.total} rows · ${h.kind==='posts'?'post results':'comments'} · ${rel(h.at)}</div><button class="q small" data-act="undoimport" data-id="${h.id}" style="padding:0;min-height:30px">Undo this import</button></div>`).join(''):'<div class="empty">Nothing imported yet.</div>'}</div>
+  </div></div>
+  <div class="card" style="margin-top:16px"><div class="row between"><h2>Live connections plan</h2><span class="sample">Not yet built</span></div>
+    <p class="small mute" style="margin:4px 0 12px;max-width:80ch">Reading comments, posting announcements and sending DMs automatically all need a server that holds each creator's login, plus approval from each platform. Until then everything works through import, copy and one-click open. API rules change often: confirm each before building.</p>
+    <div class="scroll"><table class="stack"><thead><tr><th>Platform</th><th>What the API allows</th><th>Phase</th></tr></thead><tbody>${SOCIAL.map(p=>`<tr><td data-l="Platform">${pchip(p)}</td><td data-l="API">${esc(API[p][1])}</td><td data-l="Phase" style="white-space:nowrap">${esc(API[p][0])}</td></tr>`).join('')}</tbody></table></div></div>`;
+};
+
+V.profile=()=>{const c=S.creator;return page('Profile','Your details power the media kit, brand replies and event posts. Platforms with followers get announcement drafts.')+
+  `<div class="grid g21"><div class="card"><form data-form="profile" class="stackf">
+  <div class="grid g2" style="gap:10px"><label class="f">Name<input name="name" id="pf-name" value="${esc(c.name)}" required></label><label class="f">Handle<input name="handle" id="pf-handle" value="${esc(c.handle)}"></label></div>
+  <div class="grid g2" style="gap:10px"><label class="f">Business email<input name="email" id="pf-email" type="email" value="${esc(c.email)}"></label><label class="f">Home city<input name="city" id="pf-city" value="${esc(c.city)}"></label></div>
+  <label class="f">Niche<input name="niche" id="pf-niche" value="${esc(c.niche)}"></label>
+  <label class="f">Bio<textarea name="bio" id="pf-bio">${esc(c.bio)}</textarea></label>
+  <fieldset style="border:1px solid var(--line);border-radius:10px;padding:12px"><legend class="small mute" style="padding:0 6px;font-weight:600">Followers by platform (0 hides it)</legend>
+  <div class="grid g3" style="gap:10px">${SOCIAL.map((p,i)=>`<label class="f">${esc(p)}<input name="fl_${i}" id="pf-fl-${i}" type="number" min="0" value="${c.followers[p]||0}"></label>`).join('')}</div></fieldset>
+  <label class="f">Typical reach<input name="avgViews" id="pf-reach" value="${esc(c.avgViews)}"></label>
+  <label class="f">Audience<input name="audience" id="pf-aud" value="${esc(c.audience)}"></label>
+  <label class="f">Rates<input name="rates" id="pf-rates" value="${esc(c.rates)}"></label>
+  <button class="p">Save profile</button></form></div>
+  <div class="card" style="align-self:start"><h2>Media kit preview</h2><p class="post">${esc(mediaKit())}</p><div class="row" style="margin-top:10px"><button data-act="copy" data-text="${esc(mediaKit())}">Copy media kit</button><a class="btn p" href="#media-kit">Open designed media kit</a></div></div></div>`};
+
+function kitDoc(){
+  const c=S.creator,k=c.kit,tot=totalF(),plats=myPlats().sort((a,b)=>c.followers[b]-c.followers[a]),mxP=Math.max(1,...plats.map(p=>c.followers[p]));
+  const cities=Object.entries(c.cities||{}).sort((a,b)=>b[1]-a[1]).slice(0,5),totC=Object.values(c.cities||{}).reduce((a,b)=>a+b,0)||1;
+  const ages=Object.entries(k.ages||{}),mxA=Math.max(1,...ages.map(a=>a[1])),g=Object.entries(k.gender||{}).filter(x=>x[1]>0),gc=['#e1306c','#0095f6','#9a9a9a'];
+  const themes=clusters().slice(0,3),month=demandReqs().filter(r=>r.at>ago(30)).length;
+  const past=[...(k.past||[]),...S.brands.filter(b=>b.status==='delivered').map(b=>({brand:b.brand,what:b.ask,result:'Delivered'}))];
+  const rates=String(c.rates||'').split('·').map(s=>s.trim()).filter(Boolean).map(s=>{const m=s.match(/^(.*?)\s+((?:₹|Rs|INR|\$|€|£).*)$/i);return m?[m[1],m[2]]:[s,'']});
+  const photo=k.photo?`<img class="kph" src="${esc(k.photo)}" alt="${esc(c.name)}">`:`<div class="kph kini">${esc(ini(c.name))}</div>`;
+  const bar=(l,v,w,col)=>`<div class="kbar"><span>${l}</span><div><i style="width:${w}%;background:${col}"></i></div><b>${v}</b></div>`;
+  return`<article class="kit" id="kit">
+  <header class="ktop">${photo}<div class="kid"><h2>${esc(c.name)}</h2><p class="kh">${esc(c.handle)} · ${esc(c.niche)}</p><p class="kbio">${esc(c.bio)}</p></div><div class="kcon"><span>Partnerships</span><b>${esc(c.email)}</b><span>${esc(c.city)}, India</span></div></header>
+  <div class="kstats"><div><b>${fmtK(tot)}</b><span>followers on ${plats.length} platforms</span></div><div><b>${esc((String(c.avgViews).match(/[\d.,]+\s*[kKmM]?/)||[c.avgViews])[0])}</b><span>${esc(String(c.avgViews).replace(/^[\d.,]+\s*[kKmM]?\s*/,'')||'typical views')}</span></div><div><b>${Number(k.er)||0}%</b><span>average engagement rate</span></div><div><b>${month}</b><span>follower requests in 30 days</span></div></div>
+  <div class="kgrid">
+    <section><h3>Where they follow me</h3>${plats.map(p=>bar(esc(p),fmtK(c.followers[p]),c.followers[p]/mxP*100,pcol(p))).join('')}</section>
+    <section><h3>Who they are</h3>${g.length?`<div class="kgen">${g.map(([n,v],i)=>`<i style="width:${v}%;background:${gc[i%3]}"></i>`).join('')}</div><p class="kleg">${g.map(([n,v],i)=>`<span><i style="background:${gc[i%3]}"></i>${esc(n)} ${v}%</span>`).join('')}</p>`:''}${ages.map(([a,v])=>bar('Age '+esc(a),v+'%',v/mxA*100,'#833ab4')).join('')}</section>
+    <section><h3>Top cities</h3>${cities.map(([n,v])=>bar(esc(n),Math.round(v/totC*100)+'%',v/cities[0][1]*100,'#0095f6')).join('')||'<p class="kmute">Add cities on Core fans.</p>'}</section>
+    <section><h3>What my audience asks for</h3><ol class="kask">${themes.map(t=>`<li><b>${esc(t.t)}</b><span>${t.reqs.length} requests · ${t.votes} likes</span></li>`).join('')||'<li>Import comments to fill this in.</li>'}</ol></section>
+  </div>
+  <section class="kpast"><h3>Brand work</h3><div class="kpg">${past.map(p=>`<div><b>${esc(p.brand)}</b><p>${esc(p.what)}</p><span>${esc(p.result)}</span></div>`).join('')||'<p class="kmute">No brand work listed yet.</p>'}</div></section>
+  <section class="krates"><h3>Rates</h3><table>${rates.map(([a,b])=>`<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join('')}</table></section>
+  <footer class="kfoot"><span>${esc(c.email)} · ${esc(c.handle)}</span><span>Updated ${new Date().toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}</span></footer>
+  </article>`;
+}
+V['media-kit']=()=>{const k=S.creator.kit;return page('Media kit','A one-page profile to send brands. It builds itself from your Profile, audience numbers and what followers ask for, so it stays current.',`<div class="row"><button class="p" data-act="dlkit">Download kit</button><button data-act="printkit">Print or save PDF</button><button data-act="copy" data-text="${esc(mediaKit())}">Copy as text</button></div>`)+
+  `<div class="grid g21 kwrap">${kitDoc()}
+  <div class="grid kit-edit" style="align-content:start">
+    <div class="card"><h2>Photo</h2><div class="row" style="gap:12px">${k.photo?`<img src="${esc(k.photo)}" alt="" style="width:56px;height:56px;border-radius:50%;object-fit:cover">`:avatar(S.creator.name,1)}<label class="btn" for="kit-photo">Upload photo<input type="file" id="kit-photo" accept="image/*" data-change="kitphoto" style="position:absolute;opacity:0;width:1px;height:1px"></label>${k.photo?'<button class="q" data-act="nophoto">Remove</button>':''}</div><p class="small mute" style="margin-top:8px">A square, well-lit face photo works best. It stays in this browser.</p></div>
+    <div class="card"><h2>Audience numbers</h2><form data-form="kit" class="stackf"><p class="small mute">Copy these from your platform insights (Instagram Insights, YouTube Analytics).</p>
+      <label class="f">Average engagement rate, %<input name="er" id="kit-er" type="number" step="0.1" min="0" value="${esc(k.er)}"></label>
+      <div class="grid g3" style="gap:10px">${Object.entries(k.gender).map(([n,v],i)=>`<label class="f">${esc(n)} %<input name="g_${esc(n)}" id="kit-g${i}" type="number" min="0" max="100" value="${v}"></label>`).join('')}</div>
+      <div class="grid g2" style="gap:10px">${Object.entries(k.ages).map(([n,v],i)=>`<label class="f">Age ${esc(n)}, %<input name="a_${esc(n)}" id="kit-a${i}" type="number" min="0" max="100" value="${v}"></label>`).join('')}</div>
+      <button class="p">Update kit</button><p class="small mute">Name, followers, reach, rates and contact come from <a href="#profile">Profile</a>; cities from <a href="#core-fans">Core fans</a>.</p></form></div>
+    <div class="card"><h2>Brand work</h2><p class="small mute" style="margin-bottom:6px">The three samples are made up for the demo. Brand requests you mark as delivered are added automatically.</p><div class="list">${(k.past||[]).map(p=>`<div class="item"><div class="row between"><b>${esc(p.brand)}</b><button class="q" data-act="pastdel" data-id="${p.id}">Remove</button></div><div class="meta">${esc(p.result)}</div></div>`).join('')}</div>
+      <details class="act" data-k="pastadd" ${op('pastadd')}><summary>Add brand work</summary><form data-form="pastadd" class="stackf" style="margin-top:8px"><label class="f">Brand<input name="brand" id="pa-brand" required></label><label class="f">What you made<input name="what" id="pa-what" placeholder="e.g. 2 reels for an app launch"></label><label class="f">Result<input name="result" id="pa-result" placeholder="e.g. 80k views · 900 sign-ups"></label><button class="p">Add</button></form></details></div>
+  </div></div>`};
+V['mvp-brief']=()=>page('MVP brief','A creator-only first release of CreatorPulse.')+
+`<div class="grid g21 brief"><div class="card">
+<section style="margin-top:0"><h2>Who it is for</h2><p>Only creators use v1: micro and emerging creators who run their own community, with no team. Fans, talent and brands never log in. They are reached where they already are: Instagram, YouTube, X, Threads, WhatsApp, email.</p></section>
+<section><h2>Jobs the creator gets done</h2><div class="scroll"><table class="stack"><thead><tr><th>Job</th><th>How v1 does it</th><th>Manual for now</th></tr></thead><tbody>
+<tr><td data-l="Job"><b>See what followers want</b></td><td data-l="v1">Import comments from any platform; grouped, ranked themes with the source comments; content ideas</td><td data-l="Manual">Importing files; live comment sync comes later</td></tr>
+<tr><td data-l="Job"><b>Find talent and aspirants among followers</b></td><td data-l="v1">Spots followers who introduce their skills in comments; talent roster; role filter</td><td data-l="Manual">Checking portfolios</td></tr>
+<tr><td data-l="Job"><b>DM talent for different work</b></td><td data-l="v1">Message per type of work; one click opens Instagram DM, WhatsApp, X, Threads or email; tracker from messaged to done</td><td data-l="Manual">Pressing send in the app that opens</td></tr>
+<tr><td data-l="Job"><b>Handle brand requests</b></td><td data-l="v1">Log requests from email and DMs; fit with follower demand; reply templates; media kit; status pipeline</td><td data-l="Manual">Contracts and payment</td></tr>
+<tr><td data-l="Job"><b>Announce events on many platforms</b></td><td data-l="v1">One event becomes a post written for each platform; X, Threads, WhatsApp and Telegram open pre-filled; posted tracker</td><td data-l="Manual">Pasting on Instagram, YouTube, TikTok, Facebook, LinkedIn</td></tr>
+<tr><td data-l="Job"><b>Invite a core fan group with venue details</b></td><td data-l="v1">Core group picked by a transparent engagement score (comment likes, event and meetup requests, events attended; DMs and time spent left out because platforms don't share them per person) with an adjustable line; personal invitations with venue, address and map by DM, WhatsApp or email (BCC); confirmed and attended tracking</td><td data-l="Manual">Sending; marking replies</td></tr>
+</tbody></table></div></section>
+<section><h2>Decisions</h2><ul>
+<li><b>Creator-only.</b> One user type means no cold-start marketplace and a much smaller build.</li>
+<li><b>Draft and open, never auto-send.</b> The app writes each message and opens the right chat or composer; the creator presses send. This avoids platform bans for automated DMs and needs no API approval to start.</li>
+<li><b>Private venues.</b> Public posts show only the city; the address goes only to invited fans.</li>
+<li><b>Explainable grouping.</b> Keyword rules with source comments shown and editable; creator corrections become test data for a later AI model.</li>
+<li><b>North Star.</b> Weekly creator-fan outcomes: a request addressed with a content link, a talent agreeing to work, or a core fan attending an event.</li></ul></section>
+</div>
+<div class="grid" style="align-content:start">
+<div class="card"><h2>Hypotheses</h2><ul>
+<li>Follower comments contain enough repeated requests to rank. <span class="mute">Signal: 3 or more themes with 3+ requests a week.</span></li>
+<li>Comments reveal usable talent. <span class="mute">Signal: talent messaged per creator per month, and the share who agree.</span></li>
+<li>One-click cross-posting saves real time. <span class="mute">Signal: platforms announced per event versus before.</span></li>
+<li>Personal invites beat public posts. <span class="mute">Signal: confirmed-to-attended rate for core fans.</span></li></ul></div>
+<div class="card"><h2>Metrics</h2><ul>
+<li>Activation: first import, first theme reviewed, first message sent</li>
+<li>Weekly use: imports, messages sent, events announced</li>
+<li>Value: requests addressed, talent agreed, brand requests replied within 48 hours</li>
+<li>Retention: creators active 4 weeks in a row</li></ul></div>
+<div class="card"><h2>Next</h2><ul><li>Live comment sync and posting for Instagram and YouTube</li><li>Shared login and storage, so a creator's data follows them across devices</li><li>Paid pilot at ₹499 or ₹999 a month</li></ul></div>
+</div></div>`;
+
+/* ---------- render & events ---------- */
+let nsRO;
+function drawNS(){const s=$('ns');if(!s)return;const W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
+  const hist=[...S.history,wscfo()],n=hist.length,mx=Math.max(...hist,1)*1.12,L=4,R=4,T=26,B=28,cw=(W-L-R)/n,y=v=>T+(H-T-B)*(1-v/mx),base=H-B,last=n-1;
+  let top='M'+L+' '+y(hist[0]);hist.forEach((v,i)=>{top+=` L${L+i*cw} ${y(v)} L${L+(i+1)*cw} ${y(v)}`});
+  const mass=top+` L${W-R} ${base} L${L} ${base} Z`,narrow=W<520;
+  s.innerHTML=`<svg aria-hidden="true"><defs><linearGradient id="nsg" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#f9a03f"/><stop offset=".55" stop-color="#e1306c"/><stop offset="1" stop-color="#833ab4"/></linearGradient></defs><path d="${mass}" fill="var(--grn-t)"/><rect x="${L+last*cw}" y="${y(hist[last])}" width="${cw}" height="${base-y(hist[last])}" fill="url(#nsg)"/><path d="${top}" fill="none" stroke="var(--grn)" stroke-width="2" stroke-linejoin="round"/><line x1="${L}" x2="${W-R}" y1="${base}" y2="${base}" stroke="var(--line)"/>${hist.map((v,i)=>{const cx=L+(i+.5)*cw,me=i===last;return`<text x="${cx}" y="${y(v)-8}" text-anchor="middle" style="${me?'font-weight:700;font-size:16px':''}">${v}</text>`+(!narrow||me||i%2===last%2?`<text x="${cx}" y="${H-8}" text-anchor="middle" style="${me?'font-weight:700':'fill:var(--mute)'}">${me?(narrow?'Now':'This week'):'W−'+(last-i)}</text>`:'')}).join('')}</svg>`;
+}
+const TKEY="creatorpulse-theme",HOSTTH=document.documentElement.getAttribute("data-theme");
+function applyTheme(p){const r=document.documentElement;if(p==="light"||p==="dark")r.setAttribute("data-theme",p);else if(HOSTTH)r.setAttribute("data-theme",HOSTTH);else r.removeAttribute("data-theme");document.querySelectorAll("[data-th]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.th===p)))}
+let THP="system";try{THP=localStorage.getItem(TKEY)||"system"}catch(e){}
+applyTheme(THP);
+document.addEventListener("click",e=>{const b=e.target.closest("[data-th]");if(!b)return;THP=b.dataset.th;try{localStorage.setItem(TKEY,THP)}catch(e){}applyTheme(THP);toast(THP==="system"?"Theme follows your device":THP[0].toUpperCase()+THP.slice(1)+" mode on")});
+let DL=null;try{const p=window.claude&&window.claude.use&&window.claude.use("downloads");if(p&&p.then)p.then(d=>{DL=d},()=>{})}catch(e){}
+function render(){
+  const r=route();
+  $('nav').innerHTML=NAV.map(n=>{const b=badge(n[0]);return`<a href="#${n[0]}" class="${n[0]===r?'on':''}" ${n[0]===r?'aria-current="page"':''}><span>${n[1]}</span>${b?`<span class="n">${b}</span>`:''}</a>`}).join('');
+  $('me').innerHTML=`${avatar(S.creator.name)}<div><b>${esc(S.creator.name)}</b>${esc(S.creator.handle)}</div>`;
+  $('main').innerHTML=V[r]();
+  if(nsRO)nsRO.disconnect();if($('ns')){if(typeof ResizeObserver!=='undefined'){nsRO=new ResizeObserver(drawNS);nsRO.observe($('ns'))}else drawNS()}
+  document.title=(NAV.find(n=>n[0]===r)||[0,''])[1]+' · CreatorPulse MVP';
+  save();
+}
+let tt;const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2800)};
+function copyText(t,msg){try{navigator.clipboard.writeText(t).then(()=>toast(msg||'Copied'),()=>toast('Copy was blocked. Select the text and copy it.'))}catch(e){toast('Copy was blocked. Select the text and copy it.')}}
+const R=id=>S.requests.find(r=>r.id===id),E=id=>S.events.find(e=>e.id===id),B=id=>S.brands.find(b=>b.id===id);
+const splitReach=v=>{v=(v||'').trim();return v.includes('@')&&!v.startsWith('@')?{email:v,handle:''}:{email:'',handle:v}};
+
+const ACT={
+  bfilter:id=>{S.ui.bfilter=id},
+  adopt:t=>{const c=clusters().find(x=>x.t===t);S.content.push({id:uid(),title:IDEAS[t]||'Top questions on '+t,topic:t,status:'planned',link:'',views:0,at:now(),src:c.open.map(r=>r.id)});c.open.forEach(r=>{if(r.status==='new')r.status='planned'});toast(`Added to your content plan from ${c.open.length} requests`)},
+  addtalent:id=>{const r=R(id);const t={id:uid(),name:r.fan.replace(/^@/,''),handle:r.fan,platform:r.platform,role:roleOf(r.text),skills:[],city:'',email:'',phone:'',url:'',aspiring:/aspiring/i.test(r.text),from:'comment'};S.talent.push(t);S.ui.open.push('msg-'+t.id,'ed-'+t.id);toast(`${r.fan} added. Add their contact details below.`)},
+  dismiss:id=>{S.dismissed.push(id)},
+  messaged:id=>{const t=S.talent.find(x=>x.id===id);S.work.push({id:uid(),tid:id,work:S.ui.work[id]||defWork(t),status:'messaged',ch:viaOf(t),at:now()});delete S.ui.draft[id];S.ui.open=S.ui.open.filter(k=>k!=='msg-'+id);toast('Tracked. Update the status when they reply.')},
+  markinv:id=>{const e=E(id),ids=S.ui.sel[id]||coreFans().filter(f=>!e.invites[f.id]).map(f=>f.id);ids.forEach(f=>{if(!e.invites[f])e.invites[f]={s:'invited',at:now()}});delete S.ui.sel[id];toast(`${ids.length} fans marked as invited`)},
+  addsugg:()=>{const q=engaged();q.forEach(x=>ACT.addcore(x.handle,{dataset:{p:x.platform}}));toast(q.length+' fans added to your core group')},
+  call:()=>{S.ui.call=!S.ui.call},
+  uncore:id=>{S.fans.find(f=>f.id===id).core=false},
+  addcore:(h,el)=>{const ex=S.fans.find(f=>handleKey(f.handle)===handleKey(h));if(ex)ex.core=true;else S.fans.push({id:uid(),name:h.replace(/^@/,''),handle:h,platform:el.dataset.p,city:'',email:'',phone:'',core:true});toast(h+' is in your core group')},
+  sample:id=>{const s=sampleData()[id];S.ui.ik=id==='posts'?'posts':'comments';setImp(s[1],s[0]);if(id==='posts')S.ui.ip='YouTube'},
+  readpaste:()=>{const t=$('imp-paste').value;if(!t.trim()){toast('Paste some comments first');return true}S.ui.ik='comments';setImp(t,'Pasted text')},
+  cancelimp:()=>{IMP=null},
+  doimport:()=>{const P=impPlan(),id=uid(),pf=S.ui.ip,posts=S.ui.ik==='posts';
+    P.keep.forEach(x=>{if(posts)S.content.push({id:uid(),title:(x.title||x.link).slice(0,120),topic:topicOf({text:x.title}),status:'published',link:x.link,views:x.views,at:x.at,platform:pf,importId:id});
+      else S.requests.push({id:uid(),text:x.text.slice(0,400),fan:x.author||'Unknown',at:x.at,votes:x.likes,status:'new',tag:null,link:'',platform:pf,importId:id})});
+    S.imports=[{id,name:IMP.name,platform:pf,kind:S.ui.ik,added:P.keep.length,total:IMP.rows.length,at:now()},...(S.imports||[])];IMP=null;
+    toast(posts?`Imported ${P.keep.length} post results`:`Imported ${P.keep.length} comments: ${P.tal} talent intro${P.tal===1?'':'s'}, the rest added to demand`)},
+  undoimport:id=>{const n=S.requests.length+S.content.length;S.requests=S.requests.filter(r=>r.importId!==id);S.content=S.content.filter(c=>c.importId!==id);S.imports=S.imports.filter(h=>h.id!==id);toast(`Import undone: ${n-S.requests.length-S.content.length} items removed`)},
+  copy:(id,el)=>{copyText(el.dataset.text);return true},
+  printkit:()=>{try{window.print();if(DL)toast('If no print window opened, use Download kit and print the file to PDF.')}catch(e){toast('Printing is blocked here. Use Download kit, open it and print to PDF.')}return true},
+  dlkit:()=>{const css=document.querySelector('style').textContent,html='<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>'+esc(S.creator.name)+' media kit</title><link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet"><style>'+css+'body.kd{background:#f2f2f2;padding:24px 16px}.kd .kit{max-width:900px;margin:0 auto}</style></head><body class="kd">'+$('kit').outerHTML+'</body></html>',name=(S.creator.handle||'media').replace(/^@/,'').replace(/[^\w.-]+/g,'-')+'-media-kit.html';if(DL){DL.save({filename:name,data:html}).then(()=>toast('Saved. Open the file in a browser, then print it to PDF.'),()=>toast('Download cancelled or blocked. Use Copy as text instead.'));return true}try{const u=URL.createObjectURL(new Blob([html],{type:'text/html'})),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Downloaded. Open it in a browser to print or share.')}catch(e){toast('Download was blocked here. Use Copy as text instead.')}return true},
+  nophoto:()=>{S.creator.kit.photo='';toast('Photo removed')},
+  pastdel:id=>{S.creator.kit.past=S.creator.kit.past.filter(p=>p.id!==id);toast('Removed')}
+};
+const CHG={
+  retag:el=>{R(el.dataset.id).tag=el.value;toast('Moved to '+el.value)},
+  work:el=>{S.ui.work[el.dataset.id]=el.value;delete S.ui.draft[el.dataset.id]},
+  via:el=>{const id=el.dataset.id;keepDraft(id);S.ui.via[id]=el.value},
+  tcontact:el=>{const id=el.dataset.id,t=S.talent.find(x=>x.id===id),v=el.value.trim();keepDraft(id);if(el.dataset.f==='handle'){t.handles=t.handles||{};t.handles[el.dataset.v]=v;if(el.dataset.v===t.platform||!t.handle)t.handle=v}else t[el.dataset.f]=v;toast('Saved')},
+  wstatus:el=>{const w=S.work.find(x=>x.id===el.dataset.id);if(el.value==='agreed'&&w.status!=='agreed'){const t=S.talent.find(x=>x.id===w.tid);addOutcome('Talent agreed to work',(t?t.name:'')+': '+w.work)}w.status=el.value},
+  cmin:el=>{S.ui.call=S.ui.call;S.ui.cmin=Number(el.value)},
+  kitphoto:el=>{const fl=el.files&&el.files[0];if(!fl)return;if(!/^image\//.test(fl.type)){toast('Choose an image file');return}const rd=new FileReader();rd.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(im.width,im.height),cv=document.createElement('canvas');cv.width=cv.height=320;cv.getContext('2d').drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,320,320);S.creator.kit.photo=cv.toDataURL('image/jpeg',.85);render();toast('Photo added')};im.onerror=()=>toast('That image could not be read');im.src=rd.result};rd.readAsDataURL(fl)},
+  bstatus:el=>{B(el.dataset.id).status=el.value;toast('Status updated')},
+  brt:el=>{S.ui.brt[el.dataset.id]=el.value},
+  posted:el=>{const e=E(el.dataset.id);if(el.checked)e.announced[el.dataset.p]=now();else delete e.announced[el.dataset.p]},
+  sel:el=>{const e=E(el.dataset.id),cur=S.ui.sel[e.id]||coreFans().filter(f=>!e.invites[f.id]).map(f=>f.id),f=el.dataset.f;S.ui.sel[e.id]=el.checked?[...new Set([...cur,f])]:cur.filter(x=>x!==f)},
+  invite:el=>{const e=E(el.dataset.id),f=el.dataset.f,prev=e.invites[f]&&e.invites[f].s;if(!el.value)delete e.invites[f];else e.invites[f]={s:el.value,at:now()};
+    if(el.value==='attended'&&prev!=='attended'){const fan=S.fans.find(x=>x.id===f);addOutcome('Core fans attended',(fan?fan.name:'')+' at '+e.title)}},
+  map:el=>{IMP.map[el.dataset.f]=el.value},
+  asks:el=>{S.ui.asks=el.checked},
+  ik:el=>{S.ui.ik=el.value;if(IMP)autoMap()},
+  ip:el=>{S.ui.ip=el.value}
+};
+const FORM={
+  publish:d=>{const x=S.content.find(c=>c.id===d.id);x.status='published';x.link=d.link;x.views=+d.views||0;let n=0;
+    S.requests.forEach(r=>{if((x.src||[]).includes(r.id)||(r.status==='planned'&&topicOf(r)===x.topic)){if(r.status!=='addressed'){addOutcome('Request addressed',r.text);n++}r.status='addressed';r.link=d.link}});toast(`Published. ${n} request${n===1?'':'s'} marked addressed.`)},
+  addreq:d=>{S.requests.push({id:uid(),text:d.text.trim(),fan:d.fan.trim()||'Unknown',at:now(),votes:0,status:'new',tag:null,link:'',platform:d.platform});toast('Request added')},
+  talent:d=>{const t=S.talent.find(x=>x.id===d.id);Object.assign(t,{handle:d.handle,platform:d.platform,email:d.email,phone:d.phone,role:d.role,skills:d.skills.split(',').map(s=>s.trim()).filter(Boolean),aspiring:!!d.aspiring});toast('Saved')},
+  newtalent:d=>{S.talent.push({id:uid(),name:d.name,handle:d.handle,platform:d.platform,role:d.role,skills:[],city:'',email:d.email,phone:d.phone,url:'',aspiring:/aspir/i.test(d.role),from:'manual'});toast(d.name+' added')},
+  brand:d=>{const r=splitReach(d.reach);const[y,m,dd]=(d.due||'').split('-').map(Number);S.brands.push({id:uid(),brand:d.brand,contact:d.contact||d.brand+' team',via:d.via,email:r.email,handle:r.handle,ask:d.ask,budget:d.budget||'Not stated',due:y?new Date(y,m-1,dd).getTime():ahead(30),status:'new',at:now()});S.ui.bfilter='open';toast('Brand request added')},
+  event:d=>{const[y,m,dd]=d.date.split('-').map(Number),[h,mi]=d.time.split(':').map(Number);const id=uid();S.events.push({id,title:d.title,type:d.type,at:new Date(y,m-1,dd,h,mi).getTime(),city:d.city,venue:d.venue,address:d.address,map:d.map,link:d.link,notes:d.notes,cap:+d.cap,ticket:d.ticket||'Free',privateVenue:!!d.privateVenue,announced:{},invites:{}});S.ui.open.push('ann-'+id,'cf-'+id);toast('Event created. Announce it and invite your core fans.')},
+  kit:d=>{const k=S.creator.kit;k.er=Math.max(0,parseFloat(d.er)||0);Object.keys(k.gender).forEach(n=>{k.gender[n]=Math.max(0,Number(d['g_'+n])||0)});Object.keys(k.ages).forEach(n=>{k.ages[n]=Math.max(0,Number(d['a_'+n])||0)});toast('Media kit updated')},
+  pastadd:d=>{S.creator.kit.past.push({id:uid(),brand:d.brand.trim(),what:(d.what||'').trim(),result:(d.result||'').trim()});toast('Brand work added')},
+  cities:d=>{const o={};String(d.cities||'').split(/\n/).forEach(l=>{const m=l.match(/^\s*(.+?)\s*[:,\t]?\s+([\d,.]+)\s*(k)?\s*$/i)||l.match(/^\s*(.+?)\s*[:,\t]\s*([\d,.]+)\s*(k)?\s*$/i);if(m){const n=parseFloat(m[2].replace(/,/g,''))*(m[3]?1000:1);if(n>0)o[m[1].trim()]=Math.round(n)}});S.creator.cities=o;toast(Object.keys(o).length+' cities saved')},
+  fan:d=>{S.fans.push({id:uid(),name:d.name,handle:d.handle,platform:d.platform,city:d.city,email:d.email,phone:d.phone,core:true});toast(d.name+' added to your core group')},
+  profile:d=>{const fl={};SOCIAL.forEach((p,i)=>{const v=+d['fl_'+i];if(v>0)fl[p]=v});Object.assign(S.creator,{name:d.name,handle:d.handle,email:d.email,city:d.city,niche:d.niche,bio:d.bio,avgViews:d.avgViews,audience:d.audience,rates:d.rates,followers:fl});toast('Profile saved')}
+};
+
+document.addEventListener('click',e=>{
+  const a=e.target.closest('a[data-send]');
+  if(a){const src=$(a.dataset.from);let t=src?src.value:'';t=t.replace(/\{name\}/g,a.dataset.name||'there');const to=a.dataset.to||'',k=a.dataset.send,sub=enc(a.dataset.subj||'');
+    if(k==='wa')a.href='https://wa.me/'+to.replace(/\D/g,'')+'?text='+enc(t);
+    else if(k==='mail')a.href='mailto:'+to+'?subject='+sub+'&body='+enc(t);
+    else if(k==='mailbcc')a.href='mailto:?bcc='+to+'&subject='+sub+'&body='+enc(t);
+    else if(k==='intent')a.href=INTENT[a.dataset.p](t);
+    else if(k==='reddit')a.href='https://www.reddit.com/message/compose/?to='+enc(to)+'&subject='+sub+'&message='+enc(t);
+    copyText(t,k==='mail'||k==='mailbcc'?'Message copied. If no email window opens, paste it into a new email.':k==='wa'||k==='intent'||k==='reddit'?'Opening with your text filled in (also copied).':'Message copied. Paste it into the chat that opens.');
+    return}
+  const b=e.target.closest('[data-act]');if(!b)return;const keep=ACT[b.dataset.act](b.dataset.id,b);if(!keep)render()});
+document.addEventListener('change',e=>{const el=e.target.closest('[data-change]');if(el){CHG[el.dataset.change](el);render();return}
+  const id=e.target.id;
+  if(id==='trole'){S.ui.role=e.target.value;render()}
+  if(id==='dplat'){S.ui.plat=e.target.value;render()}
+  if(id&&id.startsWith('det-')){S.ui.det[e.target.dataset.det]=e.target.value;delete S.ui.draft[e.target.dataset.det];render()}
+  if(id==='imp-file'&&e.target.files[0])loadFile(e.target.files[0])});
+let qt;document.addEventListener('input',e=>{if(e.target.id==='tq'){S.ui.q=e.target.value;clearTimeout(qt);qt=setTimeout(()=>{render();const q=$('tq');if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length)}},250)}});
+document.addEventListener('toggle',e=>{const d=e.target;if(!d.dataset||!d.dataset.k)return;const k=d.dataset.k,i=S.ui.open.indexOf(k);if(d.open&&i<0)S.ui.open.push(k);if(!d.open&&i>=0)S.ui.open.splice(i,1);save()},true);
+document.addEventListener('submit',e=>{const f=e.target.closest('[data-form]');if(!f)return;e.preventDefault();const d=Object.fromEntries(new FormData(f));const keep=FORM[f.dataset.form](d,f);if(!keep)render()});
+function loadFile(f){if(f.size>5*1024*1024){toast('That file is over 5 MB. Split it and import in parts.');return}f.text().then(t=>{setImp(t,f.name);render()},()=>toast('Could not open that file'))}
+document.addEventListener('dragover',e=>{const d=e.target.closest&&e.target.closest('#drop');if(d){e.preventDefault();d.classList.add('over')}});
+document.addEventListener('dragleave',e=>{const d=e.target.closest&&e.target.closest('#drop');if(d)d.classList.remove('over')});
+document.addEventListener('drop',e=>{const d=e.target.closest&&e.target.closest('#drop');if(!d)return;e.preventDefault();d.classList.remove('over');const f=e.dataTransfer.files[0];if(f)loadFile(f)});
+$('reset').addEventListener('click',()=>{S=seed();S.ui={filter:'all',plat:'',q:'',role:'',ik:'comments',ip:'YouTube',asks:true,open:[],sel:{},work:{},det:{},brt:{},bfilter:'open',cmin:40,via:{},draft:{}};IMP=null;render();toast('Sample data restored')});
+window.addEventListener('hashchange',()=>{render();$('main').focus({preventScroll:true});window.scrollTo(0,0)});
+render();
+}
+</script>
+</body>
+</html>
